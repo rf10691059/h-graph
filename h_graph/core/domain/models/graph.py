@@ -1,22 +1,22 @@
 """
-Graph: ルートアグリゲート
+Graph: グラフ（ルートアグリゲート）定義
 
 ノードとエッジを管理するグラフ構造。
-階層構造を持ち、各ノードは内部にグラフを持つことができる。
+階層構造のルートとして機能し、トポロジーの整合性を維持する責務を持つ。
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, Optional, Dict, Any, List, Iterator, Set, Tuple
+
 import json
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from h_graph.core.domain.ids import Identity, SemanticHash, compute_hash
 from h_graph.core.domain.models.base import GraphElement
-from h_graph.core.domain.models.node import Node
 from h_graph.core.domain.models.edge import Edge
+from h_graph.core.domain.models.node import Node
 from h_graph.core.domain.models.port import Port
-
-if TYPE_CHECKING:
-    pass
+from h_graph.core.domain.values.geometry import Point, Size
+from h_graph.core.domain.values.types import NodeRole, PortDirection
 
 
 class Graph(GraphElement):
@@ -24,12 +24,7 @@ class Graph(GraphElement):
     グラフ（ルートアグリゲート）
     
     ノードとエッジを管理するグラフ構造。
-    階層構造のルートとして機能し、全ての変更を追跡する。
-    
-    Attributes:
-        name: グラフ名
-        nodes: ノードのリスト
-        edges: エッジのリスト
+    階層構造のルートとして機能し、トポロジーの整合性を維持する責務を持つ。
     """
     
     def __init__(
@@ -38,162 +33,69 @@ class Graph(GraphElement):
         identity: Optional[Identity] = None,
         metadata: Optional[Dict[str, Any]] = None
     ):
-        """
-        Args:
-            name: グラフ名
-            identity: Identity（省略時は自動生成）
-            metadata: 追加のメタデータ
-        """
         super().__init__(identity=identity, metadata=metadata)
         self._name = name
         self._nodes: List[Node] = []
         self._edges: List[Edge] = []
-        self._owner_node: Optional[Node] = None  # このグラフを内包するノード
+        self._owner_node: Optional[Node] = None
+
+    # ==================== Properties ====================
     
     @property
     def name(self) -> str:
-        """グラフ名を取得"""
         return self._name
     
     @name.setter
     def name(self, value: str) -> None:
-        """グラフ名を設定"""
         self._name = value
         self._mark_dirty()
     
     @property
     def nodes(self) -> List[Node]:
-        """ノードのリストを取得"""
         return list(self._nodes)
     
     @property
     def edges(self) -> List[Edge]:
-        """エッジのリストを取得"""
         return list(self._edges)
     
     @property
     def owner_node(self) -> Optional[Node]:
-        """このグラフを内包するノードを取得"""
         return self._owner_node
     
     @property
-    def node_count(self) -> int:
-        """ノード数を取得"""
-        return len(self._nodes)
-    
-    @property
-    def edge_count(self) -> int:
-        """エッジ数を取得"""
-        return len(self._edges)
-    
-    @property
     def is_empty(self) -> bool:
-        """空かどうか"""
-        return len(self._nodes) == 0 and len(self._edges) == 0
-    
-    # ==================== ノード操作 ====================
+        return not self._nodes and not self._edges
+
+    # ==================== Basic Topological Operations ====================
     
     def add_node(self, node: Node) -> None:
-        """
-        ノードを追加
-        
-        Args:
-            node: 追加するノード
-        """
         if node not in self._nodes:
             self._nodes.append(node)
             node._parent = self._owner_node
             self._mark_dirty()
     
     def remove_node(self, node: Node) -> bool:
-        """
-        ノードを削除（関連するエッジも削除）
-        
-        Args:
-            node: 削除するノード
-        
-        Returns:
-            削除に成功したかどうか
-        """
         if node not in self._nodes:
             return False
         
-        # ノードのポートに接続されているエッジを削除
-        for port in node.ports:
-            for edge in list(port.connected_edges):
-                self.remove_edge(edge)
+        # 接続されたエッジをトポロジーから削除
+        # コピーリストを使用し、イテレーション中の変更を安全に行う
+        connected_edges = self.get_edges_for_node(node)
+        for edge in connected_edges:
+            self.remove_edge(edge)
         
         self._nodes.remove(node)
         node._parent = None
         self._mark_dirty()
         return True
     
-    def get_node(self, name: str) -> Optional[Node]:
-        """
-        名前でノードを取得
-        
-        Args:
-            name: ノード名
-        
-        Returns:
-            ノード（見つからない場合はNone）
-        """
-        for node in self._nodes:
-            if node.name == name:
-                return node
-        return None
-    
-    def get_node_by_id(self, instance_id: str) -> Optional[Node]:
-        """
-        Instance IDでノードを取得
-        
-        Args:
-            instance_id: Instance ID
-        
-        Returns:
-            ノード（見つからない場合はNone）
-        """
-        for node in self._nodes:
-            if node.instance_id == instance_id:
-                return node
-        return None
-    
-    def find_nodes(self, predicate) -> List[Node]:
-        """
-        条件に一致するノードを検索
-        
-        Args:
-            predicate: 条件関数
-        
-        Returns:
-            条件に一致するノードのリスト
-        """
-        return [node for node in self._nodes if predicate(node)]
-    
-    # ==================== エッジ操作 ====================
-    
     def add_edge(self, edge: Edge) -> None:
-        """
-        エッジを追加
-        
-        Args:
-            edge: 追加するエッジ
-        """
         if edge not in self._edges:
             self._edges.append(edge)
             edge.owner_graph = self
             self._mark_dirty()
     
     def remove_edge(self, edge: Edge) -> bool:
-        """
-        エッジを削除
-        
-        Args:
-            edge: 削除するエッジ
-        
-        Returns:
-            削除に成功したかどうか
-        """
         if edge in self._edges:
             edge.source_port.remove_edge(edge)
             edge.target_port.remove_edge(edge)
@@ -202,19 +104,9 @@ class Graph(GraphElement):
             self._mark_dirty()
             return True
         return False
-    
+
     def connect(self, source_port: Port, target_port: Port, **kwargs) -> Optional[Edge]:
-        """
-        2つのポートを接続
-        
-        Args:
-            source_port: 接続元ポート
-            target_port: 接続先ポート
-            **kwargs: エッジのパラメータ
-        
-        Returns:
-            作成されたエッジ（接続不可の場合はNone）
-        """
+        """ポート間の接続を確立する（物理層の結線）"""
         if not source_port.is_compatible_with(target_port):
             return None
         
@@ -224,234 +116,281 @@ class Graph(GraphElement):
         edge = Edge(source_port=source_port, target_port=target_port, **kwargs)
         self.add_edge(edge)
         return edge
+
+    # ==================== Queries ====================
+
+    def get_node(self, name: str) -> Optional[Node]:
+        return next((n for n in self._nodes if n.name == name), None)
     
-    def disconnect(self, source_port: Port, target_port: Port) -> bool:
-        """
-        2つのポート間のエッジを削除
-        
-        Args:
-            source_port: 接続元ポート
-            target_port: 接続先ポート
-        
-        Returns:
-            削除に成功したかどうか
-        """
-        for edge in list(self._edges):
-            if edge.source_port == source_port and edge.target_port == target_port:
-                return self.remove_edge(edge)
-        return False
+    def get_node_by_id(self, instance_id: str) -> Optional[Node]:
+        return next((n for n in self._nodes if n.instance_id == instance_id), None)
     
     def get_edges_for_node(self, node: Node) -> List[Edge]:
-        """
-        ノードに接続されているエッジを取得
-        
-        Args:
-            node: ノード
-        
-        Returns:
-            エッジのリスト
-        """
-        result = []
+        edges = set()
         for port in node.ports:
-            result.extend(port.connected_edges)
-        return list(set(result))  # 重複を除去
-    
+            edges.update(port.connected_edges)
+        return list(edges)
+
     def get_incoming_edges(self, node: Node) -> List[Edge]:
-        """
-        ノードへの入力エッジを取得
-        
-        Args:
-            node: ノード
-        
-        Returns:
-            入力エッジのリスト
-        """
-        result = []
-        for port in node.input_ports:
-            result.extend(port.connected_edges)
-        return result
+        return [e for p in node.input_ports for e in p.connected_edges]
     
     def get_outgoing_edges(self, node: Node) -> List[Edge]:
-        """
-        ノードからの出力エッジを取得
-        
-        Args:
-            node: ノード
-        
-        Returns:
-            出力エッジのリスト
-        """
-        result = []
-        for port in node.output_ports:
-            result.extend(port.connected_edges)
-        return result
-    
-    # ==================== グラフ解析 ====================
-    
-    def get_neighbors(self, node: Node) -> List[Node]:
-        """
-        隣接ノードを取得
-        
-        Args:
-            node: ノード
-        
-        Returns:
-            隣接ノードのリスト
-        """
-        neighbors: Set[Node] = set()
-        for edge in self.get_edges_for_node(node):
-            if edge.source_port.owner != node:
-                if edge.source_port.owner:
-                    neighbors.add(edge.source_port.owner)
-            if edge.target_port.owner != node:
-                if edge.target_port.owner:
-                    neighbors.add(edge.target_port.owner)
-        return list(neighbors)
-    
-    def get_source_nodes(self) -> List[Node]:
-        """
-        ソースノード（入力エッジを持たないノード）を取得
-        
-        Returns:
-            ソースノードのリスト
-        """
-        return [n for n in self._nodes if len(self.get_incoming_edges(n)) == 0]
-    
-    def get_sink_nodes(self) -> List[Node]:
-        """
-        シンクノード（出力エッジを持たないノード）を取得
-        
-        Returns:
-            シンクノードのリスト
-        """
-        return [n for n in self._nodes if len(self.get_outgoing_edges(n)) == 0]
-    
-    def topological_sort(self) -> Optional[List[Node]]:
-        """
-        トポロジカルソート
-        
-        Returns:
-            ソートされたノードのリスト（循環がある場合はNone）
-        """
-        in_degree: Dict[Node, int] = {n: 0 for n in self._nodes}
-        
-        for edge in self._edges:
-            target_owner = edge.target_port.owner
-            if target_owner in in_degree:
-                in_degree[target_owner] += 1
-        
-        queue = [n for n in self._nodes if in_degree[n] == 0]
-        result = []
-        
-        while queue:
-            node = queue.pop(0)
-            result.append(node)
-            
-            for edge in self.get_outgoing_edges(node):
-                target_owner = edge.target_port.owner
-                if target_owner:
-                    in_degree[target_owner] -= 1
-                    if in_degree[target_owner] == 0:
-                        queue.append(target_owner)
-        
-        if len(result) != len(self._nodes):
-            return None  # 循環が存在
-        
-        return result
-    
-    def has_cycle(self) -> bool:
-        """
-        循環が存在するかチェック
-        
-        Returns:
-            循環が存在すればTrue
-        """
-        return self.topological_sort() is None
-    
-    # ==================== 階層操作 ====================
-    
+        return [e for p in node.output_ports for e in p.connected_edges]
+
+    # ==================== Advanced Operations: Grouping ====================
+
+
     def group(self, nodes: List[Node], name: str = "Group") -> Optional[Node]:
         """
-        ノード群を新たな親ノードへ統合（Grouping）
-        
-        Args:
-            nodes: 統合するノード群
-            name: 新しい親ノードの名前
-        
-        Returns:
-            作成された親ノード（失敗時はNone）
+        指定されたノード群を新たなComposite Nodeにカプセル化する。
+        幾何学的な配置計算と、トポロジーの再配線（Rewiring）を行う。
         """
         if not nodes:
             return None
         
-        # 全てのノードがこのグラフに属しているかチェック
-        for node in nodes:
-            if node not in self._nodes:
-                return None
-        
-        # 新しい親ノードを作成
-        from h_graph.core.domain.values.types import NodeRole
+        # 検証: 全ノードがこのグラフに属しているか
+        if not all(n in self._nodes for n in nodes):
+            return None
+
+        # 1. 幾何学的計算と親ノードの生成
+        parent_pos, parent_size = self._calculate_bounds(nodes)
         parent_node = Node(name=name, role=NodeRole.COMPOSITE)
+        parent_node.position = parent_pos
+        parent_node.size = parent_size
+        
+        # 内部グラフの初期化
         inner_graph = Graph(name=f"{name}_inner")
         parent_node.inner_graph = inner_graph
         
-        # 外部接続を収集
-        external_edges: List[Tuple[Edge, bool]] = []  # (edge, is_incoming)
-        internal_nodes_set = set(nodes)
+        # 2. エッジの分類 (Internal vs Boundary)
+        target_nodes_set = set(nodes)
+        internal_edges, input_map, output_map = self._classify_grouping_edges(target_nodes_set)
+
+        # 3. 内部要素の移管 (Ownership Transfer)
+        self._transfer_internals(nodes, internal_edges, inner_graph, parent_pos)
+
+        # 4. 境界接続の構築 (Boundary Rewiring)
+        # ソートキー関数: ポートのY座標（親ノード内での相対Y座標）
+        # _transfer_internals でノード座標は既に親ノード相対に変換されているため、そのまま使用可能
+        def get_port_y(port: Port) -> float:
+            return port.owner.position.y + port.position.y
+
+        # 入力側のブリッジ作成（Y座標が小さい順＝上から順に作成）
+        # これにより親ノードの入力ポートも上から順に配置される
+        sorted_inputs = sorted(input_map.keys(), key=get_port_y)
+        for port in sorted_inputs:
+            edges = input_map[port]
+            self._bridge_boundary(
+                parent_node=parent_node,
+                inner_graph=inner_graph,
+                target_internal_port=port,
+                external_edges=edges,
+                direction=PortDirection.INPUT
+            )
         
-        for node in nodes:
-            for edge in self.get_edges_for_node(node):
-                source_owner = edge.source_port.owner
-                target_owner = edge.target_port.owner
-                
-                is_source_internal = source_owner in internal_nodes_set
-                is_target_internal = target_owner in internal_nodes_set
-                
-                if is_source_internal and not is_target_internal:
-                    # 出力エッジ
-                    external_edges.append((edge, False))
-                elif not is_source_internal and is_target_internal:
-                    # 入力エッジ
-                    external_edges.append((edge, True))
-        
-        # ノードを内部グラフに移動
-        for node in nodes:
-            self._nodes.remove(node)
-            inner_graph.add_node(node)
-        
-        # 外部接続用のポートを親ノードに作成し、再配線
-        port_counter = {"in": 0, "out": 0}
-        for edge, is_incoming in external_edges:
-            if is_incoming:
-                port_name = f"in_{port_counter['in']}"
-                port_counter['in'] += 1
-                new_port = parent_node.create_port(
-                    port_name, 
-                    direction=edge.target_port.direction
-                )
-                # エッジを親ノードのポートに再配線
-                edge.reconnect(new_target=new_port)
-            else:
-                port_name = f"out_{port_counter['out']}"
-                port_counter['out'] += 1
-                new_port = parent_node.create_port(
-                    port_name,
-                    direction=edge.source_port.direction
-                )
-                edge.reconnect(new_source=new_port)
-        
+        # 出力側のブリッジ作成（Y座標が小さい順＝上から順に作成）
+        sorted_outputs = sorted(output_map.keys(), key=get_port_y)
+        for port in sorted_outputs:
+            edges = output_map[port]
+            self._bridge_boundary(
+                parent_node=parent_node,
+                inner_graph=inner_graph,
+                target_internal_port=port,
+                external_edges=edges,
+                direction=PortDirection.OUTPUT
+            )
+
+        # 5. 親ノードをグラフに登録
         self.add_node(parent_node)
         return parent_node
-    
+
+    def _calculate_bounds(self, nodes: List[Node]) -> Tuple[Point, Size]:
+        """ノード群を包含する矩形領域を計算"""
+        xs = [n.position.x for n in nodes]
+        ys = [n.position.y for n in nodes]
+        # 右下座標の計算にはwidth/heightが必要
+        max_xs = [n.position.x + n.size.width for n in nodes]
+        max_ys = [n.position.y + n.size.height for n in nodes]
+
+        min_x, min_y = min(xs), min(ys)
+        max_x, max_y = max(max_xs), max(max_ys)
+        
+        margin = 60
+        width = max_x - min_x + margin * 2
+        height = max_y - min_y + margin * 2
+        
+        return Point(min_x - margin, min_y - margin), Size(width, height)
+
+    def _classify_grouping_edges(self, nodes_set: Set[Node]) -> Tuple[List[Edge], Dict[Port, List[Edge]], Dict[Port, List[Edge]]]:
+        """
+        エッジを「完全内部」「外部からの流入」「外部への流出」に分類する
+        Returns:
+            (internal_edges, input_map, output_map)
+        """
+        internal_edges = []
+        input_map: Dict[Port, List[Edge]] = {}
+        output_map: Dict[Port, List[Edge]] = {}
+        
+        # 関連する全エッジを収集
+        seen_edges = set()
+        for node in nodes_set:
+            seen_edges.update(self.get_edges_for_node(node))
+            
+        for edge in seen_edges:
+            s_owner = edge.source_port.owner
+            t_owner = edge.target_port.owner
+            
+            is_source_in = s_owner in nodes_set
+            is_target_in = t_owner in nodes_set
+            
+            if is_source_in and is_target_in:
+                internal_edges.append(edge)
+            elif not is_source_in and is_target_in:
+                # 外部 -> 内部 (Input)
+                target = edge.target_port
+                if target not in input_map:
+                    input_map[target] = []
+                input_map[target].append(edge)
+            elif is_source_in and not is_target_in:
+                # 内部 -> 外部 (Output)
+                source = edge.source_port
+                if source not in output_map:
+                    output_map[source] = []
+                output_map[source].append(edge)
+                
+        return internal_edges, input_map, output_map
+
+    def _transfer_internals(self, nodes: List[Node], edges: List[Edge], inner_graph: Graph, parent_pos: Point) -> None:
+        """ノードとエッジの所有権を内部グラフへ移動し、座標を相対化する"""
+        # エッジの移動
+        for edge in edges:
+            if edge in self._edges:
+                self._edges.remove(edge)
+                inner_graph.add_edge(edge)
+        
+        # ノードの移動と座標変換
+        for node in nodes:
+            if node in self._nodes:
+                self._nodes.remove(node)
+                # グローバル座標 -> 親ノード相対座標
+                node.position = Point(node.position.x - parent_pos.x, node.position.y - parent_pos.y)
+                inner_graph.add_node(node)
+
+    def _bridge_boundary(
+        self, 
+        parent_node: Node, 
+        inner_graph: Graph, 
+        target_internal_port: Port, 
+        external_edges: List[Edge], 
+        direction: PortDirection
+    ) -> None:
+        """
+        外部と内部をつなぐ境界（Interface NodeとParent Port）を構築し、配線を行う。
+        Input/Output共通ロジック。
+        """
+        # 元のポート名（内部ポート名）
+        original_name = target_internal_port.name
+        port_type = target_internal_port.port_type
+        
+        # 1. 親ノード上のポート作成（名前衝突の回避）
+        # 同名のポートが既に親ノードにある場合は、_1, _2 などのサフィックスを付与する
+        unique_name = original_name
+        counter = 1
+        while parent_node.get_port(unique_name) is not None:
+            unique_name = f"{original_name}_{counter}"
+            counter += 1
+            
+        parent_port = parent_node.create_port(unique_name, direction=direction, port_type=port_type)
+        
+        # 2. Interface Node の解決 (検索 or 作成)
+        # Scene側の命名規則(IF_...)に合わせて作成・取得する
+        # ここではユニーク化した親ポート名(unique_name)を基準にする必要がある
+        if_node = self._ensure_interface_node(inner_graph, parent_port, direction, target_internal_port.owner.position)
+        
+        # Interface Node上の適切な接続ポートを取得
+        required_if_dir = PortDirection.OUTPUT if direction == PortDirection.INPUT else PortDirection.INPUT
+        
+        # Sceneの仕様に合わせてポート名を親ポート名(unique_name)と一致させる
+        if_port = next((p for p in if_node.ports if p.name == unique_name and p.direction == required_if_dir), None)
+        
+        if not if_port:
+            if_port = if_node.create_port(unique_name, direction=required_if_dir, port_type=port_type, multiplicity=999)
+
+        # 3. エッジの再配線
+        for original_edge in external_edges:
+            # A. 外部グラフ側の接続 (Bridge Edge)
+            if direction == PortDirection.INPUT:
+                # 外部ソース -> 親ポート
+                self.connect(original_edge.source_port, parent_port, edge_type=original_edge.edge_type)
+            else:
+                # 親ポート -> 外部ターゲット
+                self.connect(parent_port, original_edge.target_port, edge_type=original_edge.edge_type)
+            
+            # B. 内部グラフ側の接続 (Delegation Edge)
+            # 元のエッジオブジェクトを再利用して内部グラフに移動させる
+            if original_edge in self._edges:
+                self._edges.remove(original_edge)
+            
+            if direction == PortDirection.INPUT:
+                # Interface(Out) -> 内部ターゲット
+                original_edge.reconnect(new_source=if_port)
+            else:
+                # 内部ソース -> Interface(In)
+                original_edge.reconnect(new_target=if_port)
+            
+            inner_graph.add_edge(original_edge)
+
+    def _ensure_interface_node(
+        self, 
+        graph: Graph, 
+        parent_port: Port, 
+        direction: PortDirection, 
+        reference_pos: Point
+    ) -> Node:
+        """バインドされたInterface Nodeを取得、なければ作成する"""
+        
+        # Sceneの命名規則に合わせてノード名を決定
+        if_node_name = f"IF_{parent_port.name}"
+        
+        # 既存検索: IDバインディングまたは名前で検索
+        for n in graph.nodes:
+            # メタデータでの一致確認
+            if n.metadata.get("bound_port_id") == parent_port.instance_id:
+                return n
+            # 名前での一致確認 (Sceneが既に作成していた場合など)
+            if n.name == if_node_name and n.role == NodeRole.INTERFACE:
+                # 念のためIDバインドを更新しておく
+                n.set_metadata("bound_port_id", parent_port.instance_id)
+                return n
+        
+        # 新規作成
+        # Scene.py の _ensure_interface_nodes とロジックを統一
+        role_dir_str = "input" if direction == PortDirection.INPUT else "output"
+        
+        if_node = Node(name=if_node_name, role=NodeRole.INTERFACE)
+        
+        # Sceneが必要とするメタデータを設定
+        if_node.set_metadata("interface_direction", role_dir_str)
+        if_node.set_metadata("interface_port_name", parent_port.name)
+        
+        # Domainが必要とするメタデータを設定
+        if_node.set_metadata("bound_port_id", parent_port.instance_id)
+        
+        # 配置決定 (簡易ロジック: 左端 or 右端)
+        x_pos = 20 if direction == PortDirection.INPUT else (graph.owner_node.size.width if graph.owner_node else 400) - 60
+        # Y座標は参照ノードのY座標に合わせると自然に見える
+        if_node.position = Point(x_pos, reference_pos.y)
+        if_node.size = Size(40, 40)
+        
+        graph.add_node(if_node)
+        return if_node
+
+    # ==================== Advanced Operations: Ungrouping ====================
+
     def ungroup(self, node: Node) -> bool:
         """
-        親ノードを削除し、内部グラフを展開（Ungrouping）
-        
-        Args:
-            node: 分解するノード
-        
-        Returns:
-            成功したかどうか
+        Composite Nodeを解除し、内部グラフを展開する。
+        トポロジーの短絡（Short-circuiting）処理を行う。
         """
         if not node.is_composite or node.inner_graph is None:
             return False
@@ -461,100 +400,120 @@ class Graph(GraphElement):
         
         inner_graph = node.inner_graph
         
-        # 内部ノードを現在のグラフに移動
+        # 1. 境界を越えるエッジの解決 (Short-circuit)
+        # 親ポートを経由しているパスを見つけ、直接接続に戻す
+        self._resolve_ungrouping_connections(node, inner_graph)
+
+        # 2. 内部要素の昇格 (Promotion)
+        # ノードの移動
         for inner_node in list(inner_graph.nodes):
+            # Interface Nodeは展開時に消滅させる（あるいは設定により維持も考えられるが、通常は消す）
+            if inner_node.role == NodeRole.INTERFACE:
+                continue
+            
+            # 内部グラフから削除し、現在のグラフへ追加
+            # 座標は親ノードの絶対座標を加算して復元
             inner_graph._nodes.remove(inner_node)
+            inner_node.position = Point(
+                inner_node.position.x + node.position.x, 
+                inner_node.position.y + node.position.y
+            )
             self.add_node(inner_node)
-        
-        # 親ノードのポートに接続されているエッジを再配線
-        # TODO: 内部グラフの境界ポートとの再配線ロジック
-        
-        # 親ノードを削除
+
+        # エッジの移動
+        for inner_edge in list(inner_graph.edges):
+            # Interface Nodeに接続されていたエッジは、上のresolve処理でバイパスされているはずなので
+            # ここでは純粋な内部エッジのみを移動対象とする
+            s_owner = inner_edge.source_port.owner
+            t_owner = inner_edge.target_port.owner
+            
+            if s_owner.role != NodeRole.INTERFACE and t_owner.role != NodeRole.INTERFACE:
+                inner_graph._edges.remove(inner_edge)
+                self.add_edge(inner_edge)
+
+        # 3. 親ノードの削除
+        # これにより、親ポートに接続されていた一時的なエッジもクリーンアップされる
         self.remove_node(node)
         
         return True
-    
-    # ==================== ハッシュ計算 ====================
-    
+
+    def _resolve_ungrouping_connections(self, parent_node: Node, inner_graph: Graph) -> None:
+        """
+        Ungroup時に [外部] -> (Parent) -> [内部] の接続を [外部] -> [内部] に直結させる。
+        """
+        for parent_port in parent_node.ports:
+            external_edges = parent_port.connected_edges
+            
+            # 親ポートに対応する内部Interface Nodeを探す
+            interface_node = next(
+                (n for n in inner_graph.nodes 
+                 if n.metadata.get("bound_port_id") == parent_port.instance_id), 
+                None
+            )
+            
+            if not interface_node:
+                continue
+
+            # Interface Nodeに接続されている内部エッジを取得
+            internal_edges = inner_graph.get_edges_for_node(interface_node)
+            
+            # クロス積で接続を復元
+            for ext_edge in external_edges:
+                for int_edge in internal_edges:
+                    # Case A: [外部] -> (Parent In) ... (If Out) -> [内部]
+                    if (ext_edge.target_port == parent_port and 
+                        int_edge.source_port.owner == interface_node):
+                        self.connect(ext_edge.source_port, int_edge.target_port)
+                        
+                    # Case B: [内部] -> (If In) ... (Parent Out) -> [外部]
+                    elif (int_edge.target_port.owner == interface_node and 
+                          ext_edge.source_port == parent_port):
+                        self.connect(int_edge.source_port, ext_edge.target_port)
+
+    # ==================== Utilities ====================
+
     def compute_hash_data(self) -> str:
-        """ハッシュ計算用のデータ文字列を生成"""
         node_hashes = sorted([n.semantic_hash for n in self._nodes])
         edge_hashes = sorted([e.semantic_hash for e in self._edges])
-        
-        data = {
-            "name": self._name,
-            "nodes": node_hashes,
-            "edges": edge_hashes,
-        }
-        return json.dumps(data, sort_keys=True)
+        return json.dumps({"name": self._name, "nodes": node_hashes, "edges": edge_hashes}, sort_keys=True)
     
     def update_hash(self) -> SemanticHash:
-        """ハッシュを再計算（Merkle Tree）"""
-        # まず子要素のハッシュを更新
-        for node in self._nodes:
-            if node.is_dirty:
-                node.update_hash()
+        for item in self._nodes + self._edges:
+            if item.is_dirty:
+                item.update_hash()
         
-        for edge in self._edges:
-            if edge.is_dirty:
-                edge.update_hash()
-        
-        # 自身のハッシュを計算
-        hash_data = self.compute_hash_data()
-        new_hash = compute_hash(hash_data)
+        new_hash = compute_hash(self.compute_hash_data())
         self._identity = self._identity.with_updated_hash(new_hash)
         self._clear_dirty()
         return new_hash
     
-    # ==================== 複製 ====================
-    
     def clone(self) -> Graph:
-        """
-        グラフの複製を作成
+        # Deep Copy Implementation
+        cloned = Graph(name=self._name, identity=Identity.from_copy(self._identity), metadata=dict(self._metadata))
         
-        Returns:
-            複製されたグラフ
-        """
-        cloned = Graph(
-            name=self._name,
-            identity=Identity.from_copy(self._identity),
-            metadata=dict(self._metadata)
-        )
+        node_map = {}
+        port_map = {}
         
-        # ノードIDのマッピング
-        node_map: Dict[str, Node] = {}
-        port_map: Dict[str, Port] = {}
-        
-        # ノードを複製
         for node in self._nodes:
-            cloned_node = node.clone()
-            cloned.add_node(cloned_node)
-            node_map[node.instance_id] = cloned_node
-            
-            # ポートのマッピング
-            for orig_port, cloned_port in zip(node.ports, cloned_node.ports):
-                port_map[orig_port.instance_id] = cloned_port
-        
-        # エッジを複製
+            c_node = node.clone()
+            cloned.add_node(c_node)
+            node_map[node.instance_id] = c_node
+            for op, cp in zip(node.ports, c_node.ports):
+                port_map[op.instance_id] = cp
+                
         for edge in self._edges:
-            source_id = edge.source_port.instance_id
-            target_id = edge.target_port.instance_id
-            
-            if source_id in port_map and target_id in port_map:
-                cloned_edge = edge.clone(
-                    new_source=port_map[source_id],
-                    new_target=port_map[target_id]
-                )
-                cloned.add_edge(cloned_edge)
-        
+            s_id, t_id = edge.source_port.instance_id, edge.target_port.instance_id
+            if s_id in port_map and t_id in port_map:
+                cloned.add_edge(edge.clone(new_source=port_map[s_id], new_target=port_map[t_id]))
+                
         return cloned
-    
+
     def clear(self) -> None:
-        """グラフをクリア"""
+        """全要素を削除し、初期状態に戻す"""
         for edge in list(self._edges):
             self.remove_edge(edge)
         for node in list(self._nodes):
             self.remove_node(node)
-    
+
     def __repr__(self) -> str:
         return f"Graph(name='{self._name}', nodes={len(self._nodes)}, edges={len(self._edges)})"

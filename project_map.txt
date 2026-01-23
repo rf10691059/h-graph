@@ -1,0 +1,1540 @@
+# Project Structure & Interface Map
+# Generated for AI Context Optimization
+================================================
+
+
+📁 (root)
+  📄 __init__.py
+    (No definitions or empty)
+
+📁 core
+  📄 __init__.py
+    (No definitions or empty)
+
+📁 core/events
+  📄 __init__.py
+    (No definitions or empty)
+  📄 signals.py
+    class GraphEventType(...):
+        """ グラフイベントの種類 ... """
+    @dataclass
+    class GraphEvent(...):
+        """ グラフイベント ... """
+        @property
+        def is_structural(...):
+            """ 構造的な変更かどうか ... """
+    class Signal(...):
+        """ シグナル（イベント通知機構） ... """
+        def __init__(...):
+        def connect(...):
+            """ ハンドラを接続 ... """
+        def disconnect(...):
+            """ ハンドラを切断 ... """
+        def disconnect_all(...):
+            """ 全てのハンドラを切断 ... """
+        def emit(...):
+            """ イベントを発行 ... """
+        @property
+        def handler_count(...):
+            """ 接続されているハンドラの数 ... """
+    class GraphEventEmitter(...):
+        """ グラフイベント発行器 ... """
+        def __init__(...):
+        def on(...):
+            """ 特定のイベントタイプにハンドラを接続 ... """
+        def on_any(...):
+            """ 全てのイベントにハンドラを接続 ... """
+        def off(...):
+            """ ハンドラを切断 ... """
+        def emit(...):
+            """ イベントを発行 ... """
+        def emit_node_added(...):
+            """ ノード追加イベントを発行 ... """
+        def emit_node_removed(...):
+            """ ノード削除イベントを発行 ... """
+        def emit_edge_added(...):
+            """ エッジ追加イベントを発行 ... """
+        def emit_edge_removed(...):
+            """ エッジ削除イベントを発行 ... """
+        def emit_hash_updated(...):
+            """ ハッシュ更新イベントを発行 ... """
+
+📁 core/domain
+  📄 __init__.py
+    (No definitions or empty)
+  📄 ids.py
+    def generate_instance_id(...):
+        """ 新規InstanceIDを生成 ... """
+    def generate_source_id(...):
+        """ 新規SourceIDを生成 ... """
+    def compute_hash(...):
+        """ 文字列からSemantic Hashを計算 ... """
+    @dataclass(...)
+    class Identity(...):
+        """ 3層ID体系を表現するValue Object。 ... """
+        @classmethod
+        def create_new(...):
+            """ 新規Identityを生成 ... """
+        @classmethod
+        def from_template(...):
+            """ テンプレートからインスタンスを生成 ... """
+        @classmethod
+        def from_copy(...):
+            """ コピー（Deep Copy）時のIdentity生成 ... """
+        def with_updated_hash(...):
+            """ ハッシュを更新した新しいIdentityを返す ... """
+        def is_structurally_equal(...):
+            """ 構造的同一性の判定（O(1)でのグラフ同型性判定） ... """
+        def is_same_lineage(...):
+            """ 同一系譜かどうかの判定 ... """
+        def __eq__(...):
+            """ 同一インスタンスかどうかの判定 ... """
+        def __hash__(...):
+            """ ハッシュ値（辞書のキーとして使用可能にする） ... """
+
+📁 core/domain/values
+  📄 __init__.py
+    (No definitions or empty)
+  📄 geometry.py
+    @dataclass(...)
+    class Point(...):
+        """ 2次元座標を表すValue Object ... """
+        def __add__(...):
+            """ ベクトル加算 ... """
+        def __sub__(...):
+            """ ベクトル減算 ... """
+        def __mul__(...):
+            """ スカラー倍 ... """
+        def __rmul__(...):
+            """ スカラー倍（右からの乗算） ... """
+        def distance_to(...):
+            """ 他の点との距離を計算 ... """
+        def as_tuple(...):
+            """ タプルとして取得 ... """
+        @classmethod
+        def from_tuple(...):
+            """ タプルから生成 ... """
+        @classmethod
+        def origin(...):
+            """ 原点を取得 ... """
+    @dataclass(...)
+    class Size(...):
+        """ サイズ（幅と高さ）を表すValue Object ... """
+        def __post_init__(...):
+            """ 負のサイズを0に補正 ... """
+        def area(...):
+            """ 面積を計算 ... """
+        def as_tuple(...):
+            """ タプルとして取得 ... """
+        @classmethod
+        def from_tuple(...):
+            """ タプルから生成 ... """
+        @classmethod
+        def zero(...):
+            """ ゼロサイズを取得 ... """
+    @dataclass(...)
+    class Rect(...):
+        """ 矩形を表すValue Object ... """
+        @property
+        def x(...):
+            """ 左端のX座標 ... """
+        @property
+        def y(...):
+            """ 上端のY座標 ... """
+        @property
+        def width(...):
+            """ 幅 ... """
+        @property
+        def height(...):
+            """ 高さ ... """
+        @property
+        def center(...):
+            """ 中心座標 ... """
+        @property
+        def top_left(...):
+            """ 左上座標 ... """
+        @property
+        def top_right(...):
+            """ 右上座標 ... """
+        @property
+        def bottom_left(...):
+            """ 左下座標 ... """
+        @property
+        def bottom_right(...):
+            """ 右下座標 ... """
+        def contains(...):
+            """ 点が矩形内に含まれるかチェック ... """
+        def intersects(...):
+            """ 他の矩形と交差するかチェック ... """
+        def union(...):
+            """ 他の矩形との合併（包含矩形）を計算 ... """
+        @classmethod
+        def from_points(...):
+            """ 2点から矩形を生成 ... """
+        @classmethod
+        def from_xywh(...):
+            """ 座標とサイズから矩形を生成 ... """
+  📄 types.py
+    class PortDirection(...):
+        """ ポートの方向を表す列挙型 ... """
+    class PortType(...):
+        """ ポートの型を表す列挙型 ... """
+    class NodeRole(...):
+        """ ノードの役割を表す列挙型 ... """
+    class EdgeType(...):
+        """ エッジの種類を表す列挙型 ... """
+    class ValidationLevel(...):
+        """ 検証レベルを表す列挙型 ... """
+
+📁 core/domain/models
+  📄 __init__.py
+    (No definitions or empty)
+  📄 base.py
+    class Identifiable(...):
+        """ Identity（3層ID体系）を持つ要素のインターフェース ... """
+        @property
+        @abstractmethod
+        def identity(...):
+            """ Identityを取得 ... """
+        @property
+        def instance_id(...):
+            """ Instance IDを取得 ... """
+        @property
+        def source_id(...):
+            """ Source IDを取得 ... """
+        @property
+        def semantic_hash(...):
+            """ Semantic Hashを取得 ... """
+    class GraphElement(...):
+        """ 全てのグラフ要素の基底クラス ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def identity(...):
+            """ Identityを取得 ... """
+        @property
+        def parent(...):
+            """ 親ノードを取得 ... """
+        def parent(...):
+            """ 親ノードを設定 ... """
+        @property
+        def metadata(...):
+            """ メタデータを取得 ... """
+        @property
+        def is_dirty(...):
+            """ ハッシュ再計算が必要かどうか ... """
+        def set_metadata(...):
+            """ メタデータを設定 ... """
+        def get_metadata(...):
+            """ メタデータを取得 ... """
+        def _mark_dirty(...):
+            """ ダーティフラグを設定し、親に伝播 ... """
+        def _clear_dirty(...):
+            """ ダーティフラグをクリア ... """
+        @abstractmethod
+        def compute_hash_data(...):
+            """ ハッシュ計算用のデータ文字列を生成 ... """
+        @abstractmethod
+        def update_hash(...):
+            """ 構造変更時にハッシュを再計算する (Merkle Tree) ... """
+        def get_root(...):
+            """ ルート要素を取得 ... """
+        def get_path_to_root(...):
+            """ ルートまでのパスを取得 ... """
+        def __eq__(...):
+            """ 同一インスタンスかどうかの判定 ... """
+        def __hash__(...):
+            """ ハッシュ値（辞書のキーとして使用可能にする） ... """
+        def __repr__(...):
+  📄 edge.py
+    class Edge(...):
+        """ エッジ（接続） ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def source_port(...):
+            """ 接続元ポートを取得 ... """
+        @property
+        def target_port(...):
+            """ 接続先ポートを取得 ... """
+        @property
+        def edge_type(...):
+            """ エッジの種類を取得 ... """
+        def edge_type(...):
+            """ エッジの種類を設定 ... """
+        @property
+        def weight(...):
+            """ 重みを取得 ... """
+        def weight(...):
+            """ 重みを設定 ... """
+        @property
+        def delay(...):
+            """ 遅延を取得 ... """
+        def delay(...):
+            """ 遅延を設定 ... """
+        @property
+        def phase(...):
+            """ 位相を取得 ... """
+        def phase(...):
+            """ 位相を設定 ... """
+        @property
+        def clock_domain(...):
+            """ クロック領域を取得 ... """
+        def clock_domain(...):
+            """ クロック領域を設定 ... """
+        @property
+        def owner_graph(...):
+            """ 所属グラフを取得 ... """
+        def owner_graph(...):
+            """ 所属グラフを設定 ... """
+        def disconnect(...):
+            """ エッジを切断（両端のポートから削除） ... """
+        def reconnect(...):
+            """ エッジを再接続 ... """
+        def is_valid(...):
+            """ エッジが有効かどうかをチェック ... """
+        def compute_hash_data(...):
+            """ ハッシュ計算用のデータ文字列を生成 ... """
+        def update_hash(...):
+            """ ハッシュを再計算 ... """
+        def clone(...):
+            """ エッジの複製を作成 ... """
+        def __repr__(...):
+  📄 graph.py
+    class Graph(...):
+        """ グラフ（ルートアグリゲート） ... """
+        def __init__(...):
+        @property
+        def name(...):
+        def name(...):
+        @property
+        def nodes(...):
+        @property
+        def edges(...):
+        @property
+        def owner_node(...):
+        @property
+        def is_empty(...):
+        def add_node(...):
+        def remove_node(...):
+        def add_edge(...):
+        def remove_edge(...):
+        def connect(...):
+            """ ポート間の接続を確立する（物理層の結線） ... """
+        def get_node(...):
+        def get_node_by_id(...):
+        def get_edges_for_node(...):
+        def get_incoming_edges(...):
+        def get_outgoing_edges(...):
+        def group(...):
+            """ 指定されたノード群を新たなComposite Nodeにカプセル化する。 ... """
+        def _calculate_bounds(...):
+            """ ノード群を包含する矩形領域を計算 ... """
+        def _classify_grouping_edges(...):
+            """ エッジを「完全内部」「外部からの流入」「外部への流出」に分類する ... """
+        def _transfer_internals(...):
+            """ ノードとエッジの所有権を内部グラフへ移動し、座標を相対化する ... """
+        def _bridge_boundary(...):
+            """ 外部と内部をつなぐ境界（Interface NodeとParent Port）を構築し、配線を行う。 ... """
+        def _ensure_interface_node(...):
+            """ バインドされたInterface Nodeを取得、なければ作成する ... """
+        def ungroup(...):
+            """ Composite Nodeを解除し、内部グラフを展開する。 ... """
+        def _resolve_ungrouping_connections(...):
+            """ Ungroup時に [外部] -> (Parent) -> [内部] の接続を [外部] -> [内部] に直結させる。 ... """
+        def compute_hash_data(...):
+        def update_hash(...):
+        def clone(...):
+        def clear(...):
+            """ 全要素を削除し、初期状態に戻す ... """
+        def __repr__(...):
+  📄 node.py
+    class Node(...):
+        """ ノード（グラフ要素のコンテナ） ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def name(...):
+            """ ノード名を取得 ... """
+        def name(...):
+            """ ノード名を設定 ... """
+        @property
+        def role(...):
+            """ ノードの役割を取得 ... """
+        def role(...):
+            """ ノードの役割を設定 ... """
+        @property
+        def position(...):
+            """ 位置を取得 ... """
+        def position(...):
+            """ 位置を設定（構造に影響しないためdirtyにしない） ... """
+        @property
+        def size(...):
+            """ サイズを取得 ... """
+        def size(...):
+            """ サイズを設定（構造に影響しないためdirtyにしない） ... """
+        @property
+        def bounds(...):
+            """ バウンディングボックスを取得 ... """
+        @property
+        def ports(...):
+            """ ポートのリストを取得 ... """
+        @property
+        def input_ports(...):
+            """ 入力ポートのリストを取得 ... """
+        @property
+        def output_ports(...):
+            """ 出力ポートのリストを取得 ... """
+        @property
+        def inner_graph(...):
+            """ 内部グラフを取得 ... """
+        def inner_graph(...):
+            """ 内部グラフを設定 ... """
+        @property
+        def children(...):
+            """ 子ノードのリストを取得 ... """
+        @property
+        def is_composite(...):
+            """ 複合ノードかどうか ... """
+        @property
+        def is_template(...):
+            """ テンプレートかどうか ... """
+        def add_port(...):
+            """ ポートを追加 ... """
+        def move_port(...):
+            """ ポートの順序を入れ替え ... """
+        def remove_port(...):
+            """ ポートを削除 ... """
+        def get_port(...):
+            """ 名前でポートを取得 ... """
+        def create_port(...):
+            """ 新しいポートを作成して追加 ... """
+        def add_child(...):
+            """ 子ノードを追加 ... """
+        def remove_child(...):
+            """ 子ノードを削除 ... """
+        def get_child(...):
+            """ 名前で子ノードを取得 ... """
+        def get_ancestors(...):
+            """ 祖先ノードのリストを取得（自身を含まない） ... """
+        def get_descendants(...):
+            """ 子孫ノードを再帰的に取得 ... """
+        def get_depth(...):
+            """ 階層の深さを取得（ルートは0） ... """
+        def contains_cycle(...):
+            """ 循環参照をチェック ... """
+        def compute_hash_data(...):
+            """ ハッシュ計算用のデータ文字列を生成 ... """
+        def update_hash(...):
+            """ ハッシュを再計算（Merkle Tree） ... """
+        def clone(...):
+            """ ノードの複製を作成 ... """
+        def __repr__(...):
+  📄 port.py
+    class Port(...):
+        """ 入出力ポート ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def name(...):
+            """ ポート名を取得 ... """
+        def name(...):
+            """ ポート名を設定 ... """
+        @property
+        def port_type(...):
+            """ ポートの型を取得 ... """
+        def port_type(...):
+            """ ポートの型を設定 ... """
+        @property
+        def direction(...):
+            """ ポートの方向を取得 ... """
+        def direction(...):
+            """ ポートの方向を設定 ... """
+        @property
+        def multiplicity(...):
+            """ 多重度を取得 ... """
+        def multiplicity(...):
+            """ 多重度を設定 ... """
+        @property
+        def position(...):
+            """ 位置を取得 ... """
+        def position(...):
+            """ 位置を設定（構造に影響しないためdirtyにしない） ... """
+        @property
+        def owner(...):
+            """ 所有ノードを取得 ... """
+        def owner(...):
+            """ 所有ノードを設定 ... """
+        @property
+        def connected_edges(...):
+            """ 接続されているエッジのリストを取得 ... """
+        @property
+        def is_connected(...):
+            """ 接続されているかどうか ... """
+        @property
+        def connection_count(...):
+            """ 接続数を取得 ... """
+        def can_connect(...):
+            """ 追加の接続が可能かどうか ... """
+        def add_edge(...):
+            """ エッジを追加 ... """
+        def remove_edge(...):
+            """ エッジを削除 ... """
+        def disconnect_all(...):
+            """ 全てのエッジを切断 ... """
+        def is_compatible_with(...):
+            """ 他のポートと接続可能かどうかをチェック ... """
+        def compute_hash_data(...):
+            """ ハッシュ計算用のデータ文字列を生成 ... """
+        def update_hash(...):
+            """ ハッシュを再計算 ... """
+        def clone(...):
+            """ ポートの複製を作成 ... """
+        def __repr__(...):
+
+📁 core/services
+  📄 __init__.py
+    (No definitions or empty)
+  📄 isomorphism.py
+    class IsomorphismType(...):
+        """ 同型性の種類 ... """
+    @dataclass
+    class IsomorphismResult(...):
+        """ 同型性判定結果 ... """
+        type: IsomorphismType
+        confidence: float
+        differences: List[str]
+        mapping: Optional[Dict[...]]
+    class IsomorphismService(...):
+        """ 同型性判定サービス ... """
+        def check_isomorphism(...):
+            """ 2つのグラフの同型性をチェック ... """
+        def check_node_isomorphism(...):
+            """ 2つのノードの同型性をチェック ... """
+        def _detailed_comparison(...):
+            """ 詳細なグラフ比較 ... """
+        def _detailed_node_comparison(...):
+            """ 詳細なノード比較 ... """
+        def find_matching_nodes(...):
+            """ 2つのグラフ間で対応するノードを見つける ... """
+        def compute_edit_distance(...):
+            """ 2つのグラフ間の編集距離を計算 ... """
+  📄 merkle.py
+    class MerkleHashService(...):
+        """ Merkle Hash計算サービス ... """
+        def __init__(...):
+            """ Args: ... """
+        def compute_hash(...):
+            """ 文字列からハッシュを計算 ... """
+        def compute_dict_hash(...):
+            """ 辞書からハッシュを計算（キーでソート） ... """
+        def compute_list_hash(...):
+            """ 文字列リストからハッシュを計算（ソート済み） ... """
+        def compute_node_hash(...):
+            """ ノードのハッシュを計算 ... """
+        def compute_graph_hash(...):
+            """ グラフのハッシュを計算 ... """
+        def update_graph_hashes(...):
+            """ グラフ全体のハッシュを再計算（Merkle Tree方式） ... """
+        def update_dirty_hashes(...):
+            """ ダーティフラグが立っている要素のみハッシュを更新 ... """
+        def verify_hash(...):
+            """ グラフのハッシュが正しいかを検証 ... """
+        def get_hash_tree(...):
+            """ グラフのハッシュツリーを取得 ... """
+  📄 validation.py
+    class ValidationSeverity(...):
+        """ 検証結果の深刻度 ... """
+    class ValidationType(...):
+        """ 検証の種類 ... """
+    @dataclass
+    class ValidationIssue(...):
+        """ 検証で発見された問題 ... """
+        severity: ValidationSeverity
+        validation_type: ValidationType
+        message: str
+        element_id: Optional[str]
+        details: Optional[dict]
+    @dataclass
+    class ValidationResult(...):
+        """ 検証結果 ... """
+        @property
+        def errors(...):
+            """ エラーのみを取得 ... """
+        @property
+        def warnings(...):
+            """ 警告のみを取得 ... """
+        @property
+        def has_errors(...):
+            """ エラーがあるかどうか ... """
+        def add_issue(...):
+            """ 問題を追加 ... """
+        def merge(...):
+            """ 他の検証結果をマージ ... """
+    class ValidationService(...):
+        """ 構造整合性チェックサービス ... """
+        def __init__(...):
+        def validate(...):
+            """ グラフ全体を検証 ... """
+        def check_cycles(...):
+            """ 循環参照をチェック ... """
+        def check_port_connections(...):
+            """ ポート接続の多重度をチェック ... """
+        def check_edge_validity(...):
+            """ エッジの有効性をチェック ... """
+        def check_type_compatibility(...):
+            """ 型の互換性をチェック ... """
+        def check_template_divergence(...):
+            """ インスタンスとテンプレートの乖離をチェック ... """
+        def can_connect(...):
+            """ 2つのポートが接続可能かチェック ... """
+        def can_add_child(...):
+            """ 子ノードを追加可能かチェック ... """
+
+📁 gui
+  📄 __init__.py
+    (No definitions or empty)
+  📄 __main__.py
+    def main(...):
+
+📁 gui/canvas
+  📄 __init__.py
+    (No definitions or empty)
+  📄 dialogs.py
+    class PortBindingDialog(...):
+        """ ポートバインディングダイアログ - 内部ポートと外部ポートの対応付け ... """
+        def __init__(...):
+        def _setup_ui(...):
+        def get_bindings(...):
+            """ 設定されたバインディングを取得 ... """
+  📄 scene.py
+    class GraphScene(...):
+        """ グラフ用シーン - エッジ接続・ノード内部表示対応 ... """
+        def __init__(...):
+        def _on_selection_changed(...):
+            """ 選択変更時のハンドラ ... """
+        def set_graph(...):
+            """ グラフをセット ... """
+        def _ensure_interface_nodes(...):
+            """ 親ノードのポートに対応するInterface Nodeを内部グラフに確保 ... """
+        def refresh_all_node_styles(...):
+            """ 全ノードのスタイルをリフレッシュ ... """
+        def _rebuild_node_item(...):
+            """ ノードアイテムを再構築（ポート変更後に呼ぶ）- エッジ接続を維持 ... """
+        def _add_node_item(...):
+            """ ノードアイテムを追加 ... """
+        def _add_edge_item(...):
+            """ エッジアイテムを追加 ... """
+        def add_node(...):
+            """ ノードを追加してアイテムを返す ... """
+        def get_node_item(...):
+            """ ノードアイテムを取得 ... """
+        def request_enter_node(...):
+            """ ノード内部表示をリクエスト ... """
+        def start_connection(...):
+            """ 接続開始 ... """
+        def update_connection(...):
+            """ 接続中のエッジを更新 ... """
+        def update_temp_edge_for_node(...):
+            """ ノードが移動したときにTempEdgeを更新 ... """
+        def finish_connection(...):
+            """ 接続を完了またはキャンセル ... """
+        def _find_port_at(...):
+            """ 指定位置のポートを探す（境界ポートは除外） ... """
+        def _highlight_valid_targets(...):
+            """ 接続可能なポートをハイライト（境界ポートは除外） ... """
+        def _reset_port_highlights(...):
+            """ ポートのハイライトをリセット ... """
+        def _cancel_connection(...):
+            """ 接続をキャンセル ... """
+        def _complete_connection(...):
+            """ 接続を完了 ... """
+        def start_edge_reconnection(...):
+            """ エッジの付け替えを開始 ... """
+        def update_edge_reconnection(...):
+            """ エッジ付け替え中の更新 ... """
+        def finish_edge_reconnection(...):
+            """ エッジ付け替えを完了 ... """
+        def _cancel_reconnection(...):
+            """ エッジ付け替えをキャンセル ... """
+        def remove_selected(...):
+            """ 選択されたアイテムを削除（Interface Nodeは削除不可） ... """
+        def _remove_edge_item(...):
+            """ エッジアイテムを削除 ... """
+        def keyPressEvent(...):
+            """ キー押下 ... """
+        def drawBackground(...):
+            """ 背景にグリッドを描画 ... """
+  📄 view.py
+    class GraphCanvas(...):
+        """ グラフキャンバス - トラックパッド最適化 ... """
+        def __init__(...):
+        def _setup_rendering(...):
+            """ レンダリング設定 ... """
+        def _setup_interaction(...):
+            """ インタラクション設定 ... """
+        def _setup_zoom(...):
+            """ ズーム設定 ... """
+        @property
+        def graph_scene(...):
+        def set_graph(...):
+            """ グラフをセット ... """
+        def event(...):
+            """ イベント処理 - ジェスチャー対応 ... """
+        def viewportEvent(...):
+            """ ビューポートのイベント - ピンチジェスチャー ... """
+        def _handle_gesture(...):
+            """ ジェスチャーイベント処理 ... """
+        def _handle_native_gesture(...):
+            """ ネイティブジェスチャー処理 (macOS) ... """
+        def wheelEvent(...):
+            """ ホイールイベント - トラックパッド対応 ... """
+        def mousePressEvent(...):
+            """ マウス押下 ... """
+        def mouseMoveEvent(...):
+            """ マウス移動 ... """
+        def mouseReleaseEvent(...):
+            """ マウスリリース ... """
+        def keyPressEvent(...):
+            """ キー押下 ... """
+        def _apply_zoom(...):
+            """ ズームを適用 ... """
+        def _apply_zoom_at(...):
+            """ 指定位置を中心にズーム ... """
+        def _reset_zoom(...):
+            """ ズームをリセット ... """
+        def fit_in_view(...):
+            """ 全ノードが見えるようにズーム ... """
+        def contextMenuEvent(...):
+            """ 右クリックメニュー ... """
+        def _get_menu_style(...):
+        def _find_item_at(...):
+            """ 指定位置のアイテムを探す ... """
+        def _build_node_menu(...):
+            """ ノードメニューを構築 ... """
+        def _build_edge_menu(...):
+            """ エッジメニューを構築 ... """
+        def _build_port_menu(...):
+            """ ポートメニューを構築 ... """
+        def _build_empty_menu(...):
+            """ 空の位置でのメニューを構築 ... """
+        def _add_view_menu(...):
+            """ 表示メニューを追加 ... """
+        def _add_node_at(...):
+            """ 指定位置にノードを追加 ... """
+        def _find_non_overlapping_position(...):
+            """ 既存ノードと重ならない位置を探す ... """
+        def _duplicate_node(...):
+            """ ノードを複製 ... """
+        def _rename_node(...):
+            """ ノード名を変更 ... """
+        def _disconnect_port(...):
+            """ ポートの接続を切断 ... """
+        def _add_port_to_node(...):
+            """ ノードにポートを追加 ... """
+        def _remove_port_from_node(...):
+            """ ノードからポートを削除 ... """
+        def _show_port_binding_dialog(...):
+            """ ポートバインディングダイアログを表示 ... """
+
+📁 gui/items
+  📄 __init__.py
+    (No definitions or empty)
+  📄 boundary_port_item.py
+    class BoundaryPortItem(...):
+        """ 境界ポート - 内部グラフと外部ポートの対応を示す（接続禁止） ... """
+        def __init__(...):
+        def _setup_geometry(...):
+            """ ジオメトリを設定 ... """
+        def _setup_style(...):
+            """ スタイルを設定 ... """
+        def _create_labels(...):
+            """ ラベルを作成 ... """
+        def _position_labels(...):
+            """ ラベルを配置 ... """
+        def _setup_interaction(...):
+            """ インタラクションを設定 ... """
+        def hoverEnterEvent(...):
+            """ ホバー時にハイライト ... """
+        def hoverLeaveEvent(...):
+            """ ホバー解除 ... """
+        def paint(...):
+            """ 描画（角丸・矢印付き） ... """
+        def _paint_direction_arrow(...):
+            """ 方向矢印を描画 ... """
+  📄 edge_item.py
+    class TempEdgeItem(...):
+        """ 接続中の一時的なエッジ ... """
+        def __init__(...):
+        def update_end(...):
+            """ 終点を更新 ... """
+        def update_path(...):
+            """ パスを更新（開始位置も動的に取得） ... """
+    class EdgeItem(...):
+        """ エッジの描画アイテム - 端点ドラッグで付け替え可能、曲率調整対応 ... """
+        def __init__(...):
+        def _setup_style(...):
+            """ スタイルを設定 ... """
+        def _setup_interaction(...):
+            """ インタラクションを設定 ... """
+        def _create_label(...):
+            """ ラベルを作成 ... """
+        def _update_label(...):
+            """ 接続情報ラベルを更新 ... """
+        def _position_label(...):
+            """ ラベルをエッジの中央に配置 ... """
+        def shape(...):
+            """ 当たり判定用の太いパスを返す ... """
+        def update_path(...):
+            """ パスを更新（ベジェ曲線）- 曲率オフセット対応 ... """
+        def get_curvature_handle_pos(...):
+            """ 曲率調整ハンドルの位置を取得 ... """
+        def reset_curvature(...):
+            """ 曲率をリセット ... """
+        def set_error(...):
+            """ エラー状態を設定（検証結果の可視化用） ... """
+        def clear_error(...):
+            """ エラー状態をクリア ... """
+        def has_error(...):
+            """ エラー状態かどうか ... """
+        def _near_endpoint(...):
+            """ マウス位置が端点に近いか判定 ... """
+        def _near_curvature_handle(...):
+            """ マウス位置が曲率ハンドルに近いか判定 ... """
+        def hoverEnterEvent(...):
+        def hoverLeaveEvent(...):
+        def hoverMoveEvent(...):
+            """ ホバー移動 - 曲率ハンドル上でカーソル変更 ... """
+        def itemChange(...):
+        def mousePressEvent(...):
+            """ 端点近くでクリックするとドラッグ開始 ... """
+        def mouseMoveEvent(...):
+            """ ドラッグ中 ... """
+        def mouseReleaseEvent(...):
+            """ ドラッグ終了 ... """
+        def mouseDoubleClickEvent(...):
+            """ ダブルクリックで曲率をリセット ... """
+        def paint(...):
+            """ 描画 ... """
+        def _paint_handles(...):
+            """ ハンドルを描画 ... """
+        def _paint_arrow(...):
+            """ 矢印を描画 ... """
+  📄 node_item.py
+    class NodeItem(...):
+        """ ノードの描画アイテム - ダブルクリックで内部表示、右下ドラッグでリサイズ ... """
+        def __init__(...):
+        def _setup_geometry(...):
+            """ ジオメトリを設定 ... """
+        def _setup_style(...):
+            """ スタイルを設定 - ノードの役割で色を決定 ... """
+        def _setup_interaction(...):
+            """ インタラクションを設定 ... """
+        def _create_label(...):
+            """ ラベルを作成 ... """
+        def _center_label(...):
+            """ ラベルを中央に配置 ... """
+        def _create_ports(...):
+            """ ポートアイテムを作成 ... """
+        def _reposition_ports(...):
+            """ サイズ変更後にポートを再配置 ... """
+        def has_inner_content(...):
+            """ 内部グラフに内容があるかを判定（Interface Nodeは常にFalse） ... """
+        def set_error(...):
+            """ エラー状態を設定（検証結果の可視化用） ... """
+        def clear_error(...):
+            """ エラー状態をクリア ... """
+        def has_error(...):
+            """ エラー状態かどうか ... """
+        def refresh_style(...):
+            """ スタイルを再設定（内部グラフの変更後に呼ぶ） ... """
+        def get_port_item(...):
+            """ ポートアイテムを取得 ... """
+        def _is_in_resize_handle(...):
+            """ 位置がリサイズハンドル内かどうか ... """
+        def itemChange(...):
+            """ アイテムの変更を処理 ... """
+        def mouseDoubleClickEvent(...):
+            """ ダブルクリックで内部グラフを表示（Interface Nodeは除外） ... """
+        def mousePressEvent(...):
+            """ マウス押下 - リサイズハンドルチェック ... """
+        def mouseMoveEvent(...):
+            """ マウス移動 - リサイズ処理 ... """
+        def mouseReleaseEvent(...):
+            """ マウスリリース - リサイズ完了 ... """
+        def hoverEnterEvent(...):
+            """ ホバー時 ... """
+        def hoverMoveEvent(...):
+            """ ホバー移動 - カーソル変更 ... """
+        def hoverLeaveEvent(...):
+            """ ホバー解除時 ... """
+        def paint(...):
+            """ 描画 ... """
+  📄 port_item.py
+    class PortItem(...):
+        """ ポートの描画アイテム - クリックで接続開始 ... """
+        def __init__(...):
+        def _setup_style(...):
+            """ スタイルを設定 ... """
+        def _setup_interaction(...):
+            """ インタラクションを設定 ... """
+        def _create_label(...):
+            """ ラベルを作成 ... """
+        def _position_label(...):
+            """ ラベルを適切な位置に配置 ... """
+        def _apply_normal_style(...):
+            """ 通常スタイルを適用 ... """
+        def _apply_hover_style(...):
+            """ ホバースタイルを適用 ... """
+        def _apply_valid_target_style(...):
+            """ 有効な接続先スタイルを適用 ... """
+        def set_valid_target(...):
+            """ 接続先として有効かどうかを設定 ... """
+        def reset_style(...):
+            """ スタイルをリセット ... """
+        def center_scene_pos(...):
+            """ シーン座標での中心位置 ... """
+        def update_edges(...):
+            """ 接続されているエッジを更新 ... """
+        def is_already_connected(...):
+            """ ポートが既に接続されているかどうか（入力・出力共に1接続のみ） ... """
+        def can_connect_to(...):
+            """ 他のポートに接続可能か判定 ... """
+        def hoverEnterEvent(...):
+        def hoverLeaveEvent(...):
+        def mousePressEvent(...):
+            """ クリックで接続開始 ... """
+        def mouseMoveEvent(...):
+            """ ドラッグ中 ... """
+        def mouseReleaseEvent(...):
+            """ ドラッグ終了 ... """
+
+📁 gui/main_window
+  📄 __init__.py
+    (No definitions or empty)
+  📄 panels.py
+    class PropertyPanel(...):
+        """ プロパティパネル - Section 3.1: 3層ID体系 ... """
+        def __init__(...):
+        def _setup_ui(...):
+        def update_properties(...):
+            """ プロパティを更新 ... """
+        def _on_port_move_up(...):
+            """ 選択ポートを上へ移動 ... """
+        def _on_port_move_down(...):
+            """ 選択ポートを下へ移動 ... """
+        def _move_selected_port(...):
+            """ 選択されたポートを移動 ... """
+    class ValidationPanel(...):
+        """ 検証パネル - Section 7 ... """
+        def __init__(...):
+        def _setup_ui(...):
+        def update_result(...):
+            """ 検証結果を更新 ... """
+        def reset(...):
+            """ 検証結果をリセット ... """
+    class HistoryPanel(...):
+        """ 履歴パネル - Section 9: Command Pattern ... """
+        def __init__(...):
+        def _setup_ui(...):
+        def update_history(...):
+            """ 履歴を更新 ... """
+    class TemplatePanel(...):
+        """ テンプレートパネル - Section 6 ... """
+        def __init__(...):
+        def _setup_ui(...):
+        def _on_double_clicked(...):
+        def update_templates(...):
+            """ テンプレートリストを更新 ... """
+        def get_current_source_id(...):
+            """ 現在選択されているテンプレートのsource_idを取得 ... """
+  📄 snapshot.py
+    class SnapshotManager(...):
+        """ スナップショットベースのUndo/Redo管理 ... """
+        def __init__(...):
+        def set_on_changed(...):
+            """ 変更時のコールバックを設定 ... """
+        def save(...):
+            """ グラフの状態をスナップショットとして保存 ... """
+        def undo(...):
+            """ 元に戻す ... """
+        def redo(...):
+            """ やり直す ... """
+        def _deserialize(...):
+            """ スナップショットからグラフを復元 ... """
+        def can_undo(...):
+            """ Undo可能かどうか ... """
+        def can_redo(...):
+            """ Redo可能かどうか ... """
+        def get_current_description(...):
+            """ 現在のスナップショットの説明を取得 ... """
+        def get_redo_description(...):
+            """ Redoするスナップショットの説明を取得 ... """
+        @property
+        def undo_count(...):
+        @property
+        def redo_count(...):
+  📄 window.py
+    class MainWindow(...):
+        """ H-Graph Editor メインウィンドウ ... """
+        def __init__(...):
+        def _setup_ui(...):
+            """ UIを構築 ... """
+        def _create_breadcrumb(...):
+            """ 階層ナビゲーションを作成 ... """
+        def _update_breadcrumb(...):
+            """ パンくずリストを更新 ... """
+        def _setup_menu(...):
+            """ メニューを構築 ... """
+        def _setup_toolbar(...):
+            """ ツールバーを構築 ... """
+        def _setup_dock_widgets(...):
+            """ ドックウィジェットを構築 ... """
+        def _add_default_templates(...):
+            """ デフォルトテンプレートを追加 ... """
+        def _setup_statusbar(...):
+            """ ステータスバーを構築 ... """
+        def _update_all(...):
+            """ 全体を更新 ... """
+        def _update_title(...):
+            """ タイトルを更新 ... """
+        def _update_node_list(...):
+            """ ノードリストを更新（Interface Nodeは除外） ... """
+        def _has_inner_content(...):
+            """ 内部グラフに実際のコンテンツがあるか判定（Interface Nodeは除外） ... """
+        def _update_graph_hash(...):
+            """ グラフハッシュを更新 ... """
+        def _update_history_panel(...):
+            """ 履歴パネルを更新 ... """
+        def _log(...):
+            """ ログを追加 ... """
+        def _on_node_added(...):
+        def _on_node_removed(...):
+        def _on_edge_added(...):
+        def _on_edge_removed(...):
+        def _on_graph_modified(...):
+        def _on_selection_changed(...):
+        def _on_node_list_clicked(...):
+        def _on_node_list_double_clicked(...):
+        def _on_port_order_changed(...):
+            """ ポート順序変更ハンドラ ... """
+        def _navigate_to_level(...):
+            """ 指定レベルに移動 ... """
+        def _cleanup_empty_inner_graphs(...):
+            """ 空の内部グラフを削除（Interface Nodeのみの場合も空とみなす） ... """
+        def _add_to_history(...):
+            """ 履歴に追加 - 階層パスをID列として保存 ... """
+        def _get_current_path_ids(...):
+            """ 現在の階層パスをノードIDのリストとして取得 ... """
+        def _go_back(...):
+            """ 履歴を戻る ... """
+        def _go_forward(...):
+            """ 履歴を進む ... """
+        def _navigate_to_path_ids(...):
+            """ IDリストからグラフに移動 ... """
+        def _navigate_to_graph(...):
+            """ グラフに直接移動 ... """
+        def _rebuild_hierarchy_path(...):
+            """ ターゲットグラフへのパスを再構築 ... """
+        def _enter_node(...):
+            """ ノード内部に入る ... """
+        def _enter_selected_node(...):
+            """ 選択ノードの内部に入る ... """
+        def _exit_to_parent(...):
+            """ 親階層に戻る ... """
+        def _undo(...):
+            """ 元に戻す ... """
+        def _redo(...):
+            """ やり直す ... """
+        def _new_graph(...):
+        def _open_graph(...):
+        def _save_graph(...):
+        def _save_graph_as(...):
+        def _do_save(...):
+        def _delete_selected(...):
+        def _add_node_dialog(...):
+        def _group_selected(...):
+            """ 選択ノードを内部化 ... """
+        def _ungroup_selected(...):
+            """ 選択ノードを展開 ... """
+        def _expand_node_with_edge_preservation(...):
+            """ ノードを展開してエッジのつながりを維持（Interface Node対応版） ... """
+        def _register_as_template(...):
+            """ 選択ノードをテンプレートとして登録 ... """
+        def _remove_template(...):
+            """ テンプレートを削除 ... """
+        def _instantiate_template(...):
+            """ テンプレートからインスタンスを生成 ... """
+        def _run_validation(...):
+            """ 検証を実行し、エラー箇所を可視化 ... """
+        def _clear_validation_errors(...):
+            """ 全ての検証エラー表示をクリア ... """
+        def _visualize_validation_errors(...):
+            """ 検証エラーを可視化（エッジ/ノードを赤く表示） ... """
+        def _compare_hashes(...):
+            """ ハッシュ比較ダイアログ ... """
+        def _show_structural_diff(...):
+            """ 構造差分を表示 ... """
+        def _show_about(...):
+    def main(...):
+        """ エントリーポイント ... """
+    def _create_sample_graph(...):
+        """ サンプルグラフを作成 ... """
+
+📁 application
+  📄 __init__.py
+    (No definitions or empty)
+  📄 history.py
+    @dataclass
+    class HistoryEntry(...):
+        """ 履歴エントリ ... """
+        @classmethod
+        def from_command(...):
+            """ コマンドから履歴エントリを作成 ... """
+    class UndoStack(...):
+        """ Undo/Redoスタック ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def can_undo(...):
+            """ Undo可能かどうか ... """
+        @property
+        def can_redo(...):
+            """ Redo可能かどうか ... """
+        @property
+        def undo_count(...):
+            """ Undo可能な操作数 ... """
+        @property
+        def redo_count(...):
+            """ Redo可能な操作数 ... """
+        @property
+        def history(...):
+            """ 履歴のリスト（古い順） ... """
+        def execute(...):
+            """ コマンドを実行して履歴に追加 ... """
+        def undo(...):
+            """ 直前の操作を取り消し ... """
+        def redo(...):
+            """ 取り消した操作をやり直し ... """
+        def clear(...):
+            """ 履歴をクリア ... """
+        def get_undo_description(...):
+            """ 次のUndo操作の説明を取得 ... """
+        def get_redo_description(...):
+            """ 次のRedo操作の説明を取得 ... """
+        def on_change(...):
+            """ 履歴変更時のコールバックを登録 ... """
+        def _notify_change(...):
+            """ 変更を通知 ... """
+        def _should_merge(...):
+            """ 前の操作とマージすべきかチェック ... """
+        def _merge_with_last(...):
+            """ 前のエントリとマージ ... """
+    class LineageTracker(...):
+        """ Lineage追跡 ... """
+        def __init__(...):
+        def register(...):
+            """ ノードをLineageマップに登録 ... """
+        def unregister(...):
+            """ ノードをLineageマップから削除 ... """
+        def get_siblings(...):
+            """ 同じSource IDを持つ兄弟ノードのInstance IDを取得 ... """
+        def get_all_instances(...):
+            """ 特定のSource IDから派生した全インスタンスを取得 ... """
+        def get_impact_analysis(...):
+            """ テンプレート変更の影響分析 ... """
+        def clear(...):
+            """ Lineageマップをクリア ... """
+  📄 registry.py
+    @dataclass
+    class TemplateEntry(...):
+        """ テンプレートエントリ ... """
+        @property
+        def source_id(...):
+            """ テンプレートのSource ID ... """
+        @property
+        def semantic_hash(...):
+            """ テンプレートのSemantic Hash ... """
+    class TemplateRegistry(...):
+        """ テンプレートレジストリ ... """
+        def __init__(...):
+        @property
+        def count(...):
+            """ 登録されているテンプレート数 ... """
+        @property
+        def categories(...):
+            """ カテゴリのリスト ... """
+        def register(...):
+            """ テンプレートを登録 ... """
+        def unregister(...):
+            """ テンプレートを登録解除 ... """
+        def get(...):
+            """ Source IDでテンプレートを取得 ... """
+        def get_by_name(...):
+            """ 名前でテンプレートを取得 ... """
+        def list_by_category(...):
+            """ カテゴリでテンプレートを取得 ... """
+        def list_all(...):
+            """ 全てのテンプレートを取得 ... """
+        def search(...):
+            """ テンプレートを検索 ... """
+        def instantiate(...):
+            """ テンプレートからインスタンスを作成 ... """
+        def update_template(...):
+            """ テンプレートを更新 ... """
+        def on_change(...):
+            """ 変更通知コールバックを登録 ... """
+        def _notify_change(...):
+            """ 変更を通知 ... """
+        def clear(...):
+            """ レジストリをクリア ... """
+        def export_catalog(...):
+            """ テンプレートカタログをエクスポート ... """
+
+📁 application/commands
+  📄 __init__.py
+    (No definitions or empty)
+  📄 base.py
+    @dataclass
+    class CommandResult(...):
+        """ コマンド実行結果 ... """
+        @classmethod
+        def ok(...):
+            """ 成功結果を作成 ... """
+        @classmethod
+        def fail(...):
+            """ 失敗結果を作成 ... """
+    class Command(...):
+        """ コマンド基底クラス ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def graph(...):
+            """ 操作対象のグラフ ... """
+        @property
+        def description(...):
+            """ コマンドの説明 ... """
+        @property
+        def is_executed(...):
+            """ 実行済みかどうか ... """
+        @property
+        def timestamp(...):
+            """ 実行時刻 ... """
+        def execute(...):
+            """ コマンドを実行 ... """
+        def undo(...):
+            """ コマンドを取り消し ... """
+        def redo(...):
+            """ コマンドを再実行 ... """
+        @abstractmethod
+        def _do_execute(...):
+            """ 実際の実行処理（サブクラスで実装） ... """
+        @abstractmethod
+        def _do_undo(...):
+            """ 実際の取り消し処理（サブクラスで実装） ... """
+        def _save_snapshot(...):
+            """ 実行前のスナップショットを保存 ... """
+        def can_merge(...):
+            """ 他のコマンドとマージ可能かどうか ... """
+        def merge(...):
+            """ 他のコマンドとマージ ... """
+        def __repr__(...):
+    class CompositeCommand(...):
+        """ 複合コマンド ... """
+        def __init__(...):
+        @property
+        def commands(...):
+            """ 含まれるコマンドのリスト ... """
+        def _do_execute(...):
+            """ 全てのコマンドを順番に実行 ... """
+        def _do_undo(...):
+            """ 全てのコマンドを逆順にUndo ... """
+  📄 conn_ops.py
+    class ConnectCommand(...):
+        """ 接続コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def source_port(...):
+            """ 接続元ポート ... """
+        @property
+        def target_port(...):
+            """ 接続先ポート ... """
+        @property
+        def created_edge(...):
+            """ 作成されたエッジ ... """
+        def _do_execute(...):
+            """ ポートを接続 ... """
+        def _do_undo(...):
+            """ 接続を解除 ... """
+    class DisconnectCommand(...):
+        """ 切断コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def edge(...):
+            """ 削除されるエッジ ... """
+        def _save_snapshot(...):
+            """ エッジの情報を保存 ... """
+        def _do_execute(...):
+            """ 接続を解除 ... """
+        def _do_undo(...):
+            """ 接続を復元 ... """
+    class ReconnectCommand(...):
+        """ 再接続コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        def _save_snapshot(...):
+            """ 元の接続を保存 ... """
+        def _do_execute(...):
+            """ 接続を変更 ... """
+        def _do_undo(...):
+            """ 接続を元に戻す ... """
+  📄 node_ops.py
+    class AddNodeCommand(...):
+        """ ノード追加コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def node(...):
+            """ 追加されるノード ... """
+        def _do_execute(...):
+            """ ノードを追加 ... """
+        def _do_undo(...):
+            """ ノードを削除（追加を取り消し） ... """
+    class RemoveNodeCommand(...):
+        """ ノード削除コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def node(...):
+            """ 削除されるノード ... """
+        def _save_snapshot(...):
+            """ 削除前の状態を保存 ... """
+        def _do_execute(...):
+            """ ノードを削除 ... """
+        def _do_undo(...):
+            """ ノードを復元（削除を取り消し） ... """
+    class ModifyNodeCommand(...):
+        """ ノード属性変更コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def node(...):
+            """ 変更されるノード ... """
+        def _save_snapshot(...):
+            """ 変更前の値を保存 ... """
+        def _do_execute(...):
+            """ ノードの属性を変更 ... """
+        def _do_undo(...):
+            """ 属性を元に戻す ... """
+        def can_merge(...):
+            """ 同じノードへの連続した変更はマージ可能 ... """
+        def merge(...):
+            """ 変更をマージ ... """
+    class GroupNodesCommand(...):
+        """ ノードグループ化コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def nodes(...):
+            """ グループ化されるノード群 ... """
+        @property
+        def group_node(...):
+            """ 作成されたグループノード ... """
+        def _save_snapshot(...):
+            """ 元の位置を保存 ... """
+        def _do_execute(...):
+            """ ノードをグループ化 ... """
+        def _do_undo(...):
+            """ グループを解除 ... """
+    class UngroupNodeCommand(...):
+        """ ノードグループ解除コマンド ... """
+        def __init__(...):
+            """ Args: ... """
+        @property
+        def group_node(...):
+            """ 解除されるグループノード ... """
+        def _save_snapshot(...):
+            """ グループの状態を保存 ... """
+        def _do_execute(...):
+            """ グループを解除 ... """
+        def _do_undo(...):
+            """ グループを復元 ... """
+
+📁 infrastructure
+  📄 __init__.py
+    (No definitions or empty)
+
+📁 infrastructure/diffing
+  📄 __init__.py
+    (No definitions or empty)
+  📄 structural_diff.py
+    class DiffType(...):
+        """ 差分の種類 ... """
+    @dataclass
+    class DiffEntry(...):
+        """ 差分エントリ ... """
+        @property
+        def is_structural(...):
+            """ 構造的な変更かどうか ... """
+    @dataclass
+    class DiffResult(...):
+        """ 差分結果 ... """
+        @property
+        def added_count(...):
+            """ 追加された要素数 ... """
+        @property
+        def removed_count(...):
+            """ 削除された要素数 ... """
+        @property
+        def modified_count(...):
+            """ 変更された要素数 ... """
+        @property
+        def node_changes(...):
+            """ ノードの変更のみ ... """
+        @property
+        def edge_changes(...):
+            """ エッジの変更のみ ... """
+        @property
+        def port_changes(...):
+            """ ポートの変更のみ ... """
+    class StructuralDiff(...):
+        """ 構造差分検出サービス ... """
+        def __init__(...):
+            """ Args: ... """
+        def diff(...):
+            """ 2つのグラフの差分を計算 ... """
+        def _diff_nodes(...):
+            """ ノードの差分を計算 ... """
+        def _diff_edges(...):
+            """ エッジの差分を計算 ... """
+        def _detect_node_changes(...):
+            """ ノードの変更内容を検出 ... """
+        def _detect_edge_changes(...):
+            """ エッジの変更内容を検出 ... """
+        def _node_to_dict(...):
+            """ ノードを辞書に変換（差分表示用） ... """
+        def _edge_to_dict(...):
+            """ エッジを辞書に変換（差分表示用） ... """
+        def _generate_summary(...):
+            """ サマリーを生成 ... """
+        def format_diff(...):
+            """ 差分結果をテキスト形式でフォーマット ... """
+
+📁 infrastructure/adapters
+  📄 __init__.py
+    (No definitions or empty)
+  📄 networkx_adapter.py
+    class NetworkXAdapter(...):
+        """ NetworkXアダプタ ... """
+        def __init__(...):
+        def to_digraph(...):
+            """ H-GraphをNetworkX DiGraphに変換 ... """
+        def to_graph(...):
+            """ H-GraphをNetworkX Graph（無向グラフ）に変換 ... """
+        def _add_nodes(...):
+            """ ノードを追加（G: nx.DiGraph | nx.Graph） ... """
+        def _add_nodes_flattened(...):
+            """ 階層を展開してノードを追加（G: nx.DiGraph | nx.Graph） ... """
+        def _add_edges(...):
+            """ エッジを追加（G: nx.DiGraph | nx.Graph） ... """
+        def shortest_path(...):
+            """ 最短経路を計算 ... """
+        def all_paths(...):
+            """ 全経路を取得 ... """
+        def degree_centrality(...):
+            """ 次数中心性を計算 ... """
+        def betweenness_centrality(...):
+            """ 媒介中心性を計算 ... """
+        def pagerank(...):
+            """ PageRankを計算 ... """
+        def is_dag(...):
+            """ DAG（有向非巡回グラフ）かどうかをチェック ... """
+        def topological_sort(...):
+            """ トポロジカルソート ... """
+        def strongly_connected_components(...):
+            """ 強連結成分を取得 ... """
+        def weakly_connected_components(...):
+            """ 弱連結成分を取得 ... """
+        def ancestors(...):
+            """ 祖先ノードを取得 ... """
+        def descendants(...):
+            """ 子孫ノードを取得 ... """
+        def critical_path(...):
+            """ クリティカルパスを計算（DAGのみ） ... """
+  📄 qiskit_adapter.py
+    class ZXNodeType(...):
+        """ ZX計算のノード種別 ... """
+    @dataclass
+    class ZXSpider(...):
+        """ ZXスパイダー情報 ... """
+        node_id: str
+        spider_type: ZXNodeType
+        phase: float
+        qubit_indices: List[int]
+        position: Tuple[...]
+    class QiskitAdapter(...):
+        """ Qiskitアダプタ ... """
+        def __init__(...):
+        def to_quantum_circuit(...):
+            """ グラフをQuantumCircuitに変換 (戻り値: qiskit.QuantumCircuit) ... """
+        def _extract_spiders(...):
+            """ グラフからZXスパイダー情報を抽出 ... """
+        def _get_zx_type(...):
+            """ ノードからZXタイプを取得 ... """
+        def _parse_phase(...):
+            """ 位相文字列をラジアンに変換 ... """
+        def _infer_qubit_indices(...):
+            """ ポートから量子ビットインデックスを推測 ... """
+        def _detect_qubit_count(...):
+            """ スパイダーから必要な量子ビット数を検出 ... """
+        def _organize_by_layers(...):
+            """ スパイダーをレイヤーごとに整理 ... """
+        def _apply_layer(...):
+            """ レイヤーのスパイダーをゲートとして適用 (qc: QuantumCircuit) ... """
+        def _apply_z_spider(...):
+            """ Z-スパイダーをゲートとして適用 (qc: QuantumCircuit) ... """
+        def _apply_x_spider(...):
+            """ X-スパイダーをゲートとして適用 (qc: QuantumCircuit) ... """
+        def from_quantum_circuit(...):
+            """ QuantumCircuitからグラフを生成 (qc: qiskit.QuantumCircuit) ... """
+        def _create_gate_node(...):
+            """ ゲートに対応するノードを作成 ... """
+
+📁 infrastructure/persistence
+  📄 __init__.py
+    (No definitions or empty)
+  📄 json_serializer.py
+    class JsonSerializer(...):
+        """ JSONシリアライザ ... """
+        def __init__(...):
+            """ Args: ... """
+        def serialize(...):
+            """ グラフをJSON文字列にシリアライズ ... """
+        def save(...):
+            """ グラフをファイルに保存 ... """
+        def _graph_to_dict(...):
+            """ グラフを辞書に変換 ... """
+        def _node_to_dict(...):
+            """ ノードを辞書に変換 ... """
+        def _port_to_dict(...):
+            """ ポートを辞書に変換 ... """
+        def _edge_to_dict(...):
+            """ エッジを辞書に変換 ... """
+        def _identity_to_dict(...):
+            """ Identityを辞書に変換 ... """
+        def deserialize(...):
+            """ JSON文字列からグラフをデシリアライズ ... """
+        def load(...):
+            """ ファイルからグラフを読み込み ... """
+        def _dict_to_graph(...):
+            """ 辞書からグラフを生成 ... """
+        def _dict_to_node(...):
+            """ 辞書からノードを生成 ... """
+        def _dict_to_port(...):
+            """ 辞書からポートを生成 ... """
+        def _dict_to_edge(...):
+            """ 辞書からエッジを生成 ... """
+        def _dict_to_identity(...):
+            """ 辞書からIdentityを生成 ... """

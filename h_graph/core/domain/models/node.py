@@ -6,14 +6,15 @@ Node: ノード定義
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, Optional, Dict, Any, List, Iterator
+
 import json
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional
 
 from h_graph.core.domain.ids import Identity, SemanticHash, compute_hash
 from h_graph.core.domain.models.base import GraphElement
 from h_graph.core.domain.models.port import Port
+from h_graph.core.domain.values.geometry import Point, Rect, Size
 from h_graph.core.domain.values.types import NodeRole, PortDirection
-from h_graph.core.domain.values.geometry import Point, Size, Rect
 
 if TYPE_CHECKING:
     from h_graph.core.domain.models.graph import Graph
@@ -163,12 +164,50 @@ class Node(GraphElement):
         
         Args:
             port: 追加するポート
+        Raises:
+            ValueError: 同名のポートが既に存在する場合
         """
         if port not in self._ports:
+            # 名前重複チェック
+            if self.get_port(port.name) is not None:
+                raise ValueError(f"Port with name '{port.name}' already exists in node '{self.name}'.")
+
             self._ports.append(port)
             port.owner = self
             self._mark_dirty()
     
+    def move_port(self, port_name: str, direction: str) -> bool:
+        """
+        ポートの順序を入れ替え
+        
+        Args:
+            port_name: 移動するポートの名前
+            direction: 'up' または 'down'
+        
+        Returns:
+            移動に成功したかどうか
+        """
+        # ポートのインデックスを取得
+        idx = -1
+        for i, p in enumerate(self._ports):
+            if p.name == port_name:
+                idx = i
+                break
+        
+        if idx == -1:
+            return False
+        
+        if direction == 'up' and idx > 0:
+            self._ports[idx], self._ports[idx - 1] = self._ports[idx - 1], self._ports[idx]
+            self._mark_dirty()
+            return True
+        elif direction == 'down' and idx < len(self._ports) - 1:
+            self._ports[idx], self._ports[idx + 1] = self._ports[idx + 1], self._ports[idx]
+            self._mark_dirty()
+            return True
+        
+        return False
+
     def remove_port(self, port: Port) -> bool:
         """
         ポートを削除

@@ -114,25 +114,98 @@ class ValidationService:
     
     def check_cycles(self, graph: Graph) -> ValidationResult:
         """
-        循環参照をチェック
+        循環参照をチェックし、サイクルを構成する全要素を報告する。
+        
+        アルゴリズム: DFS (Depth First Search)
+        時間計算量: O(V + E)
         
         Args:
             graph: 検証するグラフ
         
         Returns:
-            検証結果
+            検証結果（サイクル構成要素すべてを含む）
         """
         result = ValidationResult(is_valid=True)
         
-        if graph.has_cycle():
-            result.add_issue(ValidationIssue(
-                severity=ValidationSeverity.ERROR,
-                validation_type=ValidationType.CYCLE_DETECTION,
-                message="グラフに循環が検出されました",
-                element_id=graph.instance_id
-            ))
+        # 探索状態
+        visited = set()         # 探索完了ノード (Black)
+        recursion_stack = set() # 現在の探索パス上のノード (Gray)
         
-        # 階層構造内の循環もチェック
+        # パス復元用スタック
+        # List of (node, edge_to_reach_this_node)
+        # rootノードの場合、edgeはNone
+        path_stack: List[Tuple[Node, Optional[Edge]]] = []
+
+        def dfs(u: Node):
+            visited.add(u)
+            recursion_stack.add(u)
+            
+            # グラフ構造から出力エッジを取得して探索
+            for edge in graph.get_outgoing_edges(u):
+                v = edge.target_port.owner
+                
+                if v in recursion_stack:
+                    # --- サイクル検出 (Back Edge発見) ---
+                    # パススタックからサイクル部分を抽出して報告する
+                    
+                    # 1. Back Edge (u -> v) 自体をまずリストに入れる
+                    cycle_edges = [edge]
+                    cycle_nodes = []
+                    
+                    # 2. スタックを逆登りして、v が出現するまでの要素を収集
+                    # スタック構造: [(root, None), ..., (v, e_to_v), ..., (u, e_to_u)]
+                    
+                    # スタック内の v の位置を特定
+                    start_index = -1
+                    for i, (node, _) in enumerate(path_stack):
+                        if node == v:
+                            start_index = i
+                            break
+                    
+                    if start_index != -1:
+                        # v から u までのパス上の要素を収集
+                        for i in range(start_index, len(path_stack)):
+                            node, inc_edge = path_stack[i]
+                            cycle_nodes.append(node)
+                            if inc_edge: # rootへの到達エッジ以外を追加
+                                cycle_edges.append(inc_edge)
+                        
+                        # u も含める（uはpath_stackの末尾にあるため上記ループで追加済み）
+                    
+                    # 3. サイクル構成要素すべてに対してエラーを発行
+                    for node in cycle_nodes:
+                        result.add_issue(ValidationIssue(
+                            severity=ValidationSeverity.ERROR,
+                            validation_type=ValidationType.CYCLE_DETECTION,
+                            message="循環参照の一部となっているノードです",
+                            element_id=node.instance_id
+                        ))
+                        
+                    for edge_in_cycle in cycle_edges:
+                        result.add_issue(ValidationIssue(
+                            severity=ValidationSeverity.ERROR,
+                            validation_type=ValidationType.CYCLE_DETECTION,
+                            message="循環参照を構成するエッジです",
+                            element_id=edge_in_cycle.instance_id
+                        ))
+
+                elif v not in visited:
+                    # 探索続行: スタックに積んで再帰
+                    path_stack.append((v, edge))
+                    dfs(v)
+                    path_stack.pop() # 戻ってきたら下ろす
+
+            recursion_stack.remove(u)
+
+        # 全ノードについて探索（非連結グラフ対応）
+        for node in graph.nodes:
+            if node not in visited:
+                # ルートとして探索開始
+                path_stack.append((node, None))
+                dfs(node)
+                path_stack.pop()
+        
+        # 階層構造（Composite Node）内の再帰チェック
         for node in graph.nodes:
             if node.inner_graph is not None:
                 inner_result = self.check_cycles(node.inner_graph)

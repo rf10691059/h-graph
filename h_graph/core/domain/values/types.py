@@ -48,11 +48,13 @@ class NodeRole(Enum):
         COMPOSITE: 複合ノード（内部にグラフを持つコンテナ）
         TEMPLATE: テンプレート（再利用可能な雛形）
         INSTANCE: インスタンス（テンプレートから生成された実体）
+        INTERFACE: インターフェースノード（親ノードのポートと内部を接続する境界要素）
     """
     PRIMITIVE = auto()
     COMPOSITE = auto()
     TEMPLATE = auto()
     INSTANCE = auto()
+    INTERFACE = auto()
 
 
 class EdgeType(Enum):

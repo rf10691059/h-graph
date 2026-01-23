@@ -7,15 +7,16 @@ Identity System: 3層ID体系の定義
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import NewType, Optional
-import uuid
+
 import hashlib
+import uuid
+from dataclasses import dataclass, field
+from typing import NewType
 
 # 型の取り違えを防ぐためのNewType
-InstanceID = NewType('InstanceID', str)
-SourceID = NewType('SourceID', str)
-SemanticHash = NewType('SemanticHash', str)
+InstanceID = NewType("InstanceID", str)
+SourceID = NewType("SourceID", str)
+SemanticHash = NewType("SemanticHash", str)
 
 
 def generate_instance_id() -> InstanceID:

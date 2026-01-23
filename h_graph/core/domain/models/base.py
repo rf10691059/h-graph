@@ -6,9 +6,9 @@ Base: 抽象基底クラスとMixins
 """
 
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Optional, Dict, Any, List
-from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from h_graph.core.domain.ids import Identity, SemanticHash
 

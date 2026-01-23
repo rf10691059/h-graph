@@ -6,16 +6,17 @@ Edge: エッジ（接続）定義
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, Optional, Dict, Any
+
 import json
+from typing import TYPE_CHECKING, Any, Dict, Optional
 
 from h_graph.core.domain.ids import Identity, SemanticHash, compute_hash
 from h_graph.core.domain.models.base import GraphElement
 from h_graph.core.domain.values.types import EdgeType
 
 if TYPE_CHECKING:
-    from h_graph.core.domain.models.port import Port
     from h_graph.core.domain.models.graph import Graph
+    from h_graph.core.domain.models.port import Port
 
 
 class Edge(GraphElement):

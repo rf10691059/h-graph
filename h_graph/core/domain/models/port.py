@@ -6,18 +6,18 @@ Port: 入出力ポート定義
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING, Optional, Dict, Any, List
-from dataclasses import dataclass, field
+
 import json
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from h_graph.core.domain.ids import Identity, SemanticHash, compute_hash
 from h_graph.core.domain.models.base import GraphElement
-from h_graph.core.domain.values.types import PortDirection, PortType
 from h_graph.core.domain.values.geometry import Point
+from h_graph.core.domain.values.types import PortDirection, PortType
 
 if TYPE_CHECKING:
-    from h_graph.core.domain.models.node import Node
     from h_graph.core.domain.models.edge import Edge
+    from h_graph.core.domain.models.node import Node
 
 
 class Port(GraphElement):
@@ -127,6 +127,21 @@ class Port(GraphElement):
     def owner(self, value: Optional[Node]) -> None:
         """所有ノードを設定"""
         self._owner = value
+    
+    @name.setter
+    def name(self, value: str) -> None:
+        """ポート名を設定"""
+        if self._name == value:
+            return
+            
+        if self._owner is not None:
+            # 名前重複チェック
+            for p in self._owner.ports:
+                if p is not self and p.name == value:
+                    raise ValueError(f"Port with name '{value}' already exists in node '{self._owner.name}'.")
+                    
+        self._name = value
+        self._mark_dirty()
     
     @property
     def connected_edges(self) -> List[Edge]:
