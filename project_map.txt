@@ -465,6 +465,8 @@
             """ 所有ノードを取得 ... """
         def owner(...):
             """ 所有ノードを設定 ... """
+        def name(...):
+            """ ポート名を設定 ... """
         @property
         def connected_edges(...):
             """ 接続されているエッジのリストを取得 ... """
@@ -577,7 +579,7 @@
         def validate(...):
             """ グラフ全体を検証 ... """
         def check_cycles(...):
-            """ 循環参照をチェック ... """
+            """ 循環参照をチェックし、サイクルを構成する全要素を報告する。 ... """
         def check_port_connections(...):
             """ ポート接続の多重度をチェック ... """
         def check_edge_validity(...):
@@ -707,9 +709,13 @@
             """ 全ノードが見えるようにズーム ... """
         def contextMenuEvent(...):
             """ 右クリックメニュー ... """
+        def _build_context_menu_for_location(...):
+            """ 位置に基づいたコンテキストメニュー構築（非選択時） ... """
         def _get_menu_style(...):
         def _find_item_at(...):
             """ 指定位置のアイテムを探す ... """
+        def _build_multi_selection_menu(...):
+            """ 複数選択時のメニューを構築 ... """
         def _build_node_menu(...):
             """ ノードメニューを構築 ... """
         def _build_edge_menu(...):
@@ -857,7 +863,7 @@
         def mouseDoubleClickEvent(...):
             """ ダブルクリックで内部グラフを表示（Interface Nodeは除外） ... """
         def mousePressEvent(...):
-            """ マウス押下 - リサイズハンドルチェック ... """
+            """ マウス押下 - 選択処理とリサイズ ... """
         def mouseMoveEvent(...):
             """ マウス移動 - リサイズ処理 ... """
         def mouseReleaseEvent(...):
@@ -975,96 +981,266 @@
         @property
         def redo_count(...):
   📄 window.py
+    def main(...):
+        """ エントリーポイント ... """
+
+📁 gui/main_window/window
+  📄 __init__.py
+    (No definitions or empty)
+  📄 constants.py
+    @dataclass(...)
+    class WindowConfig(...):
+        """ ウィンドウ設定 ... """
+        TITLE: str
+        MIN_WIDTH: int
+        MIN_HEIGHT: int
+    @dataclass(...)
+    class PanelConfig(...):
+        """ パネル設定 ... """
+        DEFAULT_LEFT_WIDTH: int
+        DEFAULT_RIGHT_WIDTH: int
+        DEFAULT_BOTTOM_HEIGHT: int
+        DEFAULT_CANVAS_HEIGHT: int
+        DEFAULT_CENTER_WIDTH: int
+        MIN_RESTORE_WIDTH: int
+        MIN_RESTORE_HEIGHT: int
+    @dataclass(...)
+    class ValidationConfig(...):
+        """ 検証設定 ... """
+        TIMER_INTERVAL_MS: int
+  📄 main.py
     class MainWindow(...):
         """ H-Graph Editor メインウィンドウ ... """
         def __init__(...):
+        def _init_window(...):
+            """ ウィンドウの初期化 ... """
+        def _init_services(...):
+            """ コアサービスの初期化 ... """
+        def _init_state(...):
+            """ 状態の初期化 ... """
+        def _init_canvas(...):
+            """ キャンバスの初期化 ... """
+        def _init_validation_timer(...):
+            """ 検証タイマーの初期化 ... """
+        def _save_default_layout(...):
+            """ デフォルトレイアウトを保存 ... """
         def _setup_ui(...):
-            """ UIを構築 ... """
-        def _create_breadcrumb(...):
-            """ 階層ナビゲーションを作成 ... """
-        def _update_breadcrumb(...):
-            """ パンくずリストを更新 ... """
+            """ UIを構築（3ペイン・ネスティングスプリッター構成） ... """
+        def _setup_left_panel_content(...):
+            """ 左パネルの中身を構築 ... """
+        def _setup_bottom_panel_content(...):
+            """ 下部パネルの中身を構築 ... """
+        def _configure_splitters(...):
+            """ スプリッターの基本設定 ... """
+        def _finalize_splitter_settings(...):
+            """ スプリッターの最終設定 ... """
+        def _connect_signals(...):
+            """ シグナル接続 ... """
+        def _setup_dock_widgets(...):
+            """ Dock設定（パネルトグルアクション登録） ... """
         def _setup_menu(...):
             """ メニューを構築 ... """
         def _setup_toolbar(...):
             """ ツールバーを構築 ... """
-        def _setup_dock_widgets(...):
-            """ ドックウィジェットを構築 ... """
         def _add_default_templates(...):
             """ デフォルトテンプレートを追加 ... """
         def _setup_statusbar(...):
             """ ステータスバーを構築 ... """
+        def _toggle_left_panel(...):
+            """ 左パネルの表示切替 ... """
+        def _toggle_right_panel(...):
+            """ 右パネルの表示切替 ... """
+        def _toggle_bottom_panel(...):
+            """ 下部パネルの表示切替 ... """
+        def _on_h_splitter_moved(...):
+            """ 水平スプリッターが動かされたとき ... """
+        def _on_v_splitter_moved(...):
+            """ 垂直スプリッターが動かされたとき ... """
+        def _update_panel_actions_state(...):
+            """ パネルのサイズに基づいてボタン状態を同期 ... """
+        def _reset_layout(...):
+            """ レイアウトのリセット ... """
         def _update_all(...):
             """ 全体を更新 ... """
         def _update_title(...):
             """ タイトルを更新 ... """
+        def _update_breadcrumb(...):
+            """ パンくずリストを更新 ... """
         def _update_node_list(...):
             """ ノードリストを更新（Interface Nodeは除外） ... """
         def _has_inner_content(...):
-            """ 内部グラフに実際のコンテンツがあるか判定（Interface Nodeは除外） ... """
+            """ 内部グラフに実際のコンテンツがあるか判定 ... """
         def _update_graph_hash(...):
             """ グラフハッシュを更新 ... """
         def _update_history_panel(...):
             """ 履歴パネルを更新 ... """
         def _log(...):
             """ ログを追加 ... """
+        def _record_snapshot_command(...):
+            """ 現在のグラフ状態をスナップショットとして記録し、 ... """
         def _on_node_added(...):
+            """ ノード追加時 ... """
         def _on_node_removed(...):
+            """ ノード削除時 ... """
         def _on_edge_added(...):
+            """ エッジ追加時 ... """
         def _on_edge_removed(...):
+            """ エッジ削除時 ... """
         def _on_graph_modified(...):
+            """ グラフ変更時 ... """
+        def _on_node_moved(...):
+            """ ノード移動時 ... """
+        def _on_edge_reconnected(...):
+            """ エッジ付け替え時 ... """
         def _on_selection_changed(...):
+            """ 選択変更時 ... """
         def _on_node_list_clicked(...):
+            """ ノードリストクリック時 ... """
         def _on_node_list_double_clicked(...):
+            """ ノードリストダブルクリック時 ... """
         def _on_port_order_changed(...):
-            """ ポート順序変更ハンドラ ... """
+            """ ポート順序変更時 ... """
+        def _show_about(...):
+            """ Aboutダイアログを表示 ... """
+        def _create_sample_graph(...):
+            """ サンプルグラフを作成 ... """
+  📄 sample_graph.py
+    def create_sample_graph(...):
+        """ サンプルグラフを作成 ... """
+  📄 ui_builder.py
+    class UIBuilder(...):
+        """ UI構築ヘルパークラス ... """
+        def __init__(...):
+        def build_central_widget(...):
+        def build_breadcrumb(...):
+        def build_main_splitter(...):
+        def build_center_splitter(...):
+        def build_left_panel(...):
+        def build_right_panel(...):
+        def build_bottom_panel(...):
+        def build_canvas(...):
+        def build_node_list(...):
+        def build_log_text(...):
+        def build_panel_toggle_button(...):
+        def build_status_labels(...):
+    class MenuBuilder(...):
+        """ メニュー構築ヘルパークラス ... """
+        def __init__(...):
+        def build_file_menu(...):
+        def build_edit_menu(...):
+        def build_node_menu(...):
+        def build_validate_menu(...):
+        def build_view_menu(...):
+        def build_help_menu(...):
+        def _add_menu_actions(...):
+    class ToolbarBuilder(...):
+        """ ツールバー構築ヘルパークラス ... """
+        def __init__(...):
+        def build_main_toolbar(...):
+            """ メインツールバーを構築 ... """
+
+📁 gui/main_window/window/mixins
+  📄 __init__.py
+    (No definitions or empty)
+  📄 file_operations.py
+    class FileOperationsMixin(...):
+        """ ファイル操作機能 ... """
+        def _new_graph(...):
+            """ 新規グラフを作成 ... """
+        def _open_graph(...):
+            """ グラフファイルを開く ... """
+        def _save_graph(...):
+            """ グラフを保存 ... """
+        def _save_graph_as(...):
+            """ 名前を付けてグラフを保存 ... """
+        def _do_save(...):
+            """ 実際の保存処理 ... """
+  📄 navigation.py
+    class NavigationCommand(...):
+        """ ナビゲーション操作を記録するコマンド ... """
+        def __init__(...):
+        def _do_execute(...):
+        def _do_undo(...):
+        def _do_redo(...):
+        def id(...):
+        def mergeWith(...):
+        def can_merge(...):
+        def merge(...):
+        @property
+        def description(...):
+    class NavigationMixin(...):
+        """ 階層ナビゲーション機能 ... """
         def _navigate_to_level(...):
             """ 指定レベルに移動 ... """
-        def _cleanup_empty_inner_graphs(...):
-            """ 空の内部グラフを削除（Interface Nodeのみの場合も空とみなす） ... """
-        def _add_to_history(...):
-            """ 履歴に追加 - 階層パスをID列として保存 ... """
+        def _execute_navigation_command(...):
+            """ ナビゲーションコマンドを作成して実行 ... """
         def _get_current_path_ids(...):
             """ 現在の階層パスをノードIDのリストとして取得 ... """
+        def _extract_path_ids_from_hierarchy(...):
+            """ 指定した深さまでの階層パスIDを抽出 ... """
+        def _navigate_to_path_ids_internal(...):
+            """ IDリストからグラフに移動（履歴操作なし・内部用） ... """
         def _go_back(...):
-            """ 履歴を戻る ... """
+            """ 履歴を1つ戻る ... """
         def _go_forward(...):
-            """ 履歴を進む ... """
+            """ 履歴を1つ進む ... """
+        def _cleanup_empty_inner_graphs(...):
         def _navigate_to_path_ids(...):
-            """ IDリストからグラフに移動 ... """
         def _navigate_to_graph(...):
-            """ グラフに直接移動 ... """
-        def _rebuild_hierarchy_path(...):
-            """ ターゲットグラフへのパスを再構築 ... """
+        def _calculate_path_ids_to_graph(...):
         def _enter_node(...):
-            """ ノード内部に入る ... """
         def _enter_selected_node(...):
-            """ 選択ノードの内部に入る ... """
         def _exit_to_parent(...):
-            """ 親階層に戻る ... """
-        def _undo(...):
-            """ 元に戻す ... """
-        def _redo(...):
-            """ やり直す ... """
-        def _new_graph(...):
-        def _open_graph(...):
-        def _save_graph(...):
-        def _save_graph_as(...):
-        def _do_save(...):
+  📄 node_operations.py
+    class NodeOperationsMixin(...):
+        """ ノード操作機能 ... """
         def _delete_selected(...):
+            """ 選択されたアイテムを削除 ... """
         def _add_node_dialog(...):
+            """ ノード追加ダイアログを表示 ... """
         def _group_selected(...):
             """ 選択ノードを内部化 ... """
         def _ungroup_selected(...):
             """ 選択ノードを展開 ... """
         def _expand_node_with_edge_preservation(...):
             """ ノードを展開してエッジのつながりを維持（Interface Node対応版） ... """
+  📄 template_operations.py
+    class TemplateOperationsMixin(...):
+        """ テンプレート操作機能 ... """
         def _register_as_template(...):
-            """ 選択ノードをテンプレートとして登録 ... """
+            """ 選択範囲をテンプレートとして登録 ... """
         def _remove_template(...):
             """ テンプレートを削除 ... """
         def _instantiate_template(...):
             """ テンプレートからインスタンスを生成 ... """
+        def _calculate_bounds_size(...):
+            """ ノード群全体を包含する矩形のサイズを計算 ... """
+        def _find_free_position(...):
+            """ 指定したサイズが既存のノードと重ならない位置を探す。 ... """
+  📄 undo_redo.py
+    class GenericSnapshotCommand(...):
+        """ スナップショットベースの変更コマンド ... """
+        def __init__(...):
+        def _do_execute(...):
+        def _do_undo(...):
+        def _do_redo(...):
+        def id(...):
+        def mergeWith(...):
+        def can_merge(...):
+        @property
+        def description(...):
+    class UndoRedoMixin(...):
+        """ Undo/Redo機能 ... """
+        def _undo(...):
+            """ 元に戻す ... """
+        def _redo(...):
+            """ やり直す ... """
+        def _restore_graph_state(...):
+            """ 復元されたグラフ全体を適用し、階層位置を再構築する ... """
+        def _update_snapshot_state(...):
+  📄 validation_operations.py
+    class ValidationOperationsMixin(...):
+        """ 検証操作機能 ... """
         def _run_validation(...):
             """ 検証を実行し、エラー箇所を可視化 ... """
         def _clear_validation_errors(...):
@@ -1075,11 +1251,6 @@
             """ ハッシュ比較ダイアログ ... """
         def _show_structural_diff(...):
             """ 構造差分を表示 ... """
-        def _show_about(...):
-    def main(...):
-        """ エントリーポイント ... """
-    def _create_sample_graph(...):
-        """ サンプルグラフを作成 ... """
 
 📁 application
   📄 __init__.py
@@ -1094,57 +1265,35 @@
     class UndoStack(...):
         """ Undo/Redoスタック ... """
         def __init__(...):
-            """ Args: ... """
         @property
         def can_undo(...):
-            """ Undo可能かどうか ... """
         @property
         def can_redo(...):
-            """ Redo可能かどうか ... """
         @property
         def undo_count(...):
-            """ Undo可能な操作数 ... """
         @property
         def redo_count(...):
-            """ Redo可能な操作数 ... """
         @property
         def history(...):
-            """ 履歴のリスト（古い順） ... """
         def execute(...):
             """ コマンドを実行して履歴に追加 ... """
         def undo(...):
-            """ 直前の操作を取り消し ... """
         def redo(...):
-            """ 取り消した操作をやり直し ... """
         def clear(...):
-            """ 履歴をクリア ... """
         def get_undo_description(...):
-            """ 次のUndo操作の説明を取得 ... """
         def get_redo_description(...):
-            """ 次のRedo操作の説明を取得 ... """
         def on_change(...):
-            """ 履歴変更時のコールバックを登録 ... """
         def _notify_change(...):
-            """ 変更を通知 ... """
         def _should_merge(...):
-            """ 前の操作とマージすべきかチェック ... """
         def _merge_with_last(...):
-            """ 前のエントリとマージ ... """
     class LineageTracker(...):
-        """ Lineage追跡 ... """
         def __init__(...):
         def register(...):
-            """ ノードをLineageマップに登録 ... """
         def unregister(...):
-            """ ノードをLineageマップから削除 ... """
         def get_siblings(...):
-            """ 同じSource IDを持つ兄弟ノードのInstance IDを取得 ... """
         def get_all_instances(...):
-            """ 特定のSource IDから派生した全インスタンスを取得 ... """
         def get_impact_analysis(...):
-            """ テンプレート変更の影響分析 ... """
         def clear(...):
-            """ Lineageマップをクリア ... """
   📄 registry.py
     @dataclass
     class TemplateEntry(...):

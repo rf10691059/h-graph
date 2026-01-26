@@ -212,21 +212,33 @@ class NodeItem(QGraphicsRectItem):
     
     def itemChange(self, change, value):
         """アイテムの変更を処理"""
+        # 1. 位置が変わったときの処理
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
-            # ノードモデルの位置を更新
             pos = self.pos()
             from h_graph.core.domain.values.geometry import Point
-            self.node.position = Point(pos.x(), pos.y())
+            if hasattr(self, 'node'):
+                self.node.position = Point(pos.x(), pos.y())
             
-            # エッジを更新
             for port_item in self.port_items.values():
                 port_item.update_edges()
             
-            # 接続中のTempEdgeも更新
             scene = self.scene()
             if scene and hasattr(scene, 'update_temp_edge_for_node'):
                 scene.update_temp_edge_for_node(self)
         
+        # 2. 【重要】選択状態が変わったときの処理（ここを修正）
+        elif change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
+            # 選択解除されたら、ペンの色を強制的に「通常色」に戻す必要があります。
+            # そうしないと、hoverLeaveEventで設定された「黄色」が残り続けます。
+            if self.isSelected():
+                self.setPen(QPen(QColor("#FFC107"), 3))
+            else:
+                # ここで元の色に戻す
+                self.setPen(QPen(self._base_color.lighter(130), 2))
+            
+            # 再描画
+            self.update()
+
         return super().itemChange(change, value)
     
     def mouseDoubleClickEvent(self, event: QGraphicsSceneMouseEvent):
@@ -245,14 +257,29 @@ class NodeItem(QGraphicsRectItem):
         super().mouseDoubleClickEvent(event)
     
     def mousePressEvent(self, event: QGraphicsSceneMouseEvent):
-        """マウス押下 - リサイズハンドルチェック"""
+        """マウス押下 - 選択処理とリサイズ"""
         if event.button() == Qt.MouseButton.LeftButton:
+            # 1. リサイズハンドルの判定
             if self._is_in_resize_handle(event.pos()):
                 self._resizing = True
                 self._resize_start = event.scenePos()
                 self._resize_start_rect = self.rect()
                 event.accept()
                 return
+
+            # 2. 排他選択ロジック（修飾キーなしの場合）
+            modifiers = event.modifiers()
+            if not (modifiers & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)):
+                # 未選択のノードをクリックした場合、事前に他の選択を全て解除する
+                if not self.isSelected():
+                    if self.scene():
+                        # clearSelection() ではなく個別に setSelected(False) することで
+                        # 確実に itemChange を発火させます
+                        for item in self.scene().selectedItems():
+                            item.setSelected(False)
+
+        # 3. 標準のクリック処理（自身の選択と移動準備）
+        #    これを最後に呼ぶことで、移動操作（ドラッグ）が可能になります
         super().mousePressEvent(event)
     
     def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent):

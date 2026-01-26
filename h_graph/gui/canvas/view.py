@@ -30,6 +30,8 @@ class GraphCanvas(QGraphicsView):
     """グラフキャンバス - トラックパッド最適化"""
     
     enter_node_requested = Signal(object)
+    register_template_requested = Signal()
+    group_nodes_requested = Signal()
     
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -155,6 +157,15 @@ class GraphCanvas(QGraphicsView):
     
     def mousePressEvent(self, event: QMouseEvent):
         """マウス押下"""
+        # 1. 右クリック（二本指クリック）:
+        #    メニュー表示用に選択状態を維持したいので、ここで処理を終了させ
+        #    親クラス（Scene）への通知（=選択解除処理）をブロックします。
+        if event.button() == Qt.MouseButton.RightButton:
+            event.accept()
+            return
+
+        # 2. 中クリック または Alt+左クリック:
+        #    パンニング（視点移動）操作として処理します。
         if (event.button() == Qt.MouseButton.MiddleButton or
             (event.button() == Qt.MouseButton.LeftButton and 
              event.modifiers() & Qt.KeyboardModifier.AltModifier)):
@@ -162,6 +173,10 @@ class GraphCanvas(QGraphicsView):
             self._last_pan_pos = event.position()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
+            
+        # 3. 通常の左クリック:
+        #    ここ重要です。elseブロックで super().mousePressEvent(event) を呼ぶことで、
+        #    QGraphicsView の標準動作（背景クリックでの選択解除、ラバーバンド開始など）が実行されます。
         else:
             super().mousePressEvent(event)
     
@@ -248,6 +263,37 @@ class GraphCanvas(QGraphicsView):
         menu.setStyleSheet(self._get_menu_style())
         
         scene_pos = self.mapToScene(event.pos())
+        
+        # 現在の選択状態を取得
+        selected_items = self._scene.selectedItems()
+        
+        # 1. 選択がある場合: クリック位置に関わらず選択メニューを表示
+        if len(selected_items) > 0:
+            if len(selected_items) > 1:
+                # 複数選択時
+                self._build_multi_selection_menu(menu)
+            else:
+                # 単一選択時
+                item = selected_items[0]
+                if isinstance(item, NodeItem):
+                    self._build_node_menu(menu, item)
+                elif isinstance(item, EdgeItem):
+                    self._build_edge_menu(menu, item)
+                elif isinstance(item, PortItem):
+                    self._build_port_menu(menu, item)
+                else:
+                    # 選択アイテムがメニュー非対応の場合は通常判定へ
+                    self._build_context_menu_for_location(menu, scene_pos)
+        
+        # 2. 選択がない場合: クリック位置のアイテム判定
+        else:
+            self._build_context_menu_for_location(menu, scene_pos)
+        
+        self._add_view_menu(menu)
+        menu.exec(event.globalPos())
+
+    def _build_context_menu_for_location(self, menu: QMenu, scene_pos: QPointF):
+        """位置に基づいたコンテキストメニュー構築（非選択時）"""
         item = self._find_item_at(scene_pos)
         
         if isinstance(item, NodeItem):
@@ -258,9 +304,6 @@ class GraphCanvas(QGraphicsView):
             self._build_port_menu(menu, item)
         else:
             self._build_empty_menu(menu, scene_pos)
-        
-        self._add_view_menu(menu)
-        menu.exec(event.globalPos())
     
     def _get_menu_style(self) -> str:
         return """
@@ -293,6 +336,22 @@ class GraphCanvas(QGraphicsView):
             item = item.parentItem()
         
         return None
+
+    def _build_multi_selection_menu(self, menu: QMenu):
+        """複数選択時のメニューを構築"""
+        group_action = menu.addAction("📦 選択範囲を内部化 (Group)")
+        group_action.triggered.connect(self.group_nodes_requested.emit)
+        
+        menu.addSeparator()
+
+        action = menu.addAction("💾 選択範囲をテンプレートとして登録")
+        action.triggered.connect(self.register_template_requested.emit)
+        
+        menu.addSeparator()
+        
+        menu.addAction("🗑️ 選択項目を削除").triggered.connect(
+            lambda: self._scene.remove_selected()
+        )
     
     def _build_node_menu(self, menu: QMenu, node_item: NodeItem):
         """ノードメニューを構築"""
@@ -308,6 +367,11 @@ class GraphCanvas(QGraphicsView):
                 lambda: self.enter_node_requested.emit(node_item.node)
             )
         
+        menu.addSeparator()
+        menu.addAction("💾 テンプレートとして登録").triggered.connect(
+            self.register_template_requested.emit
+        )
+
         port_menu = menu.addMenu("🔌 ポートを編集")
         port_menu.addAction("入力ポートを追加").triggered.connect(
             lambda: self._add_port_to_node(node_item, PortDirection.INPUT)

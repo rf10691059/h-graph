@@ -295,7 +295,9 @@ class HistoryPanel(QWidget):
             timestamp = entry.timestamp.strftime("%H:%M:%S")
             label = entry.command.label if hasattr(entry.command, 'label') else type(entry.command).__name__
             
-            prefix = "▶ " if i == undo_stack.current_index else "  "
+            # 【修正】 current_index ではなく undo_count を使用
+            # undo_count は実行済みコマンド数であり、履歴リスト上の「現在位置（次のRedo対象）」を示す
+            prefix = "▶ " if i == undo_stack.undo_count else "  "
             self.history_list.addItem(f"{prefix}[{timestamp}] {label}")
 
 
