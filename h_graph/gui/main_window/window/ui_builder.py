@@ -58,10 +58,12 @@ class UIBuilder:
         splitter.setMinimumWidth(0)
         return splitter
     
-    def build_left_panel(self) -> QTabWidget:
-        tab_widget = QTabWidget()
-        tab_widget.setMinimumWidth(0)
-        return tab_widget
+    def build_left_panel(self) -> QSplitter:  # 戻り値を変更
+        # 垂直分割のスプリッターを作成
+        splitter = QSplitter(Qt.Orientation.Vertical)
+        splitter.setHandleWidth(4)
+        splitter.setMinimumWidth(0)
+        return splitter
     
     def build_right_panel(self) -> tuple[QWidget, PropertyPanel]:
         widget = QWidget()
@@ -121,7 +123,7 @@ class MenuBuilder:
     def build_file_menu(self, menubar: QMenuBar) -> QMenu:
         menu = menubar.addMenu("ファイル(&F)")
         actions = [
-            ("新規(&N)", QKeySequence.StandardKey.New, self._window._new_graph),
+            ("新規プロジェクト(&N)", QKeySequence.StandardKey.New, self._window._create_new_project),
             ("開く(&O)...", QKeySequence.StandardKey.Open, self._window._open_graph),
             None,
             ("保存(&S)", QKeySequence.StandardKey.Save, self._window._save_graph),
@@ -233,7 +235,7 @@ class ToolbarBuilder:
         
         toolbar.addSeparator()
         
-        toolbar.addAction("新規", self._window._new_graph)
+        toolbar.addAction("新規プロジェクト", self._window._create_new_project)
         toolbar.addAction("開く", self._window._open_graph)
         toolbar.addAction("保存", self._window._save_graph)
         toolbar.addSeparator()

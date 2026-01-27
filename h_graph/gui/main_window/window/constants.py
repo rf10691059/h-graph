@@ -4,6 +4,31 @@
 
 from dataclasses import dataclass
 from typing import Final
+from pathlib import Path
+import os
+
+
+# ==================== プロジェクト設定 ====================
+
+@dataclass(frozen=True)
+class ProjectConfig:
+    """プロジェクト設定"""
+    # プロジェクトフォルダの絶対パス（グラフGUIフォルダの下に配置）
+    # 現在のファイルから相対パスで「グラフGUI」フォルダを特定
+    @staticmethod
+    def get_projects_dir() -> Path:
+        """プロジェクトディレクトリの絶対パスを取得"""
+        # このファイルのパスから3階層上がguiフォルダ、さらに1つ上がh_graph、さらに1つ上がグラフGUI
+        current_file = Path(__file__).resolve()
+        # gui/main_window/window/constants.py -> gui/main_window/window -> gui/main_window -> gui -> h_graph -> グラフGUI
+        graph_gui_root = current_file.parents[4]  # グラフGUIフォルダ
+        projects_dir = graph_gui_root / "projects"
+        projects_dir.mkdir(exist_ok=True)
+        return projects_dir
+    
+    PROJECT_FILE_EXTENSION: str = ".json"
+    LOG_FILE_EXTENSION: str = ".log"
+    HISTORY_FILE_EXTENSION: str = ".history"
 
 
 # ==================== UI定数 ====================

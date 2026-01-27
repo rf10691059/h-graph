@@ -11,14 +11,14 @@ from datetime import datetime
 
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QLabel, QListWidgetItem,
-    QStatusBar, QMessageBox
+    QStatusBar, QMessageBox, QTabWidget, QSplitter
 )
 from PySide6.QtCore import Qt, QTimer, QSignalBlocker
 from PySide6.QtGui import QAction, QKeySequence
 
 from h_graph.gui.canvas import GraphCanvas
 from h_graph.gui.main_window.panels import (
-    PropertyPanel, ValidationPanel, HistoryPanel, TemplatePanel
+    PropertyPanel, ValidationPanel, HistoryPanel, TemplatePanel, ProjectPanel
 )
 from h_graph.gui.main_window.snapshot import SnapshotManager
 from h_graph import (
@@ -159,17 +159,69 @@ class MainWindow(
         self._connect_signals()
     
     def _setup_left_panel_content(self, builder: UIBuilder) -> None:
-        """左パネルの中身を構築"""
+        """左パネルの中身を構築（上下分割）"""
+        
+        # 1. 上部: ノード・テンプレート用タブ
+        self._left_top_tabs = QTabWidget()
+        
+        # ノードリスト構築
         self._node_list = builder.build_node_list()
         self._node_list.itemClicked.connect(self._on_node_list_clicked)
         self._node_list.itemDoubleClicked.connect(self._on_node_list_double_clicked)
-        self._left_panel_widget.addTab(self._node_list, "ノード")
+        self._left_top_tabs.addTab(self._node_list, "ノード")
         
+        # テンプレートパネル構築
         self._template_panel = TemplatePanel()
         self._template_panel.template_double_clicked.connect(self._instantiate_template)
         self._template_panel.register_clicked.connect(self._register_as_template)
         self._template_panel.remove_clicked.connect(self._remove_template)
-        self._left_panel_widget.addTab(self._template_panel, "テンプレート")
+        self._left_top_tabs.addTab(self._template_panel, "テンプレート")
+
+        # 2. 下部: プロジェクト（ファイル）パネル
+        # ProjectPanelはNoneを渡すと自動的に絶対パスを取得
+        self._project_panel = ProjectPanel(root_path=None)
+        
+        # --- 接続の更新 ---
+        # ファイルを開く
+        self._project_panel.file_double_clicked.connect(self._load_graph_from_path)
+        # 新規作成
+        self._project_panel.new_project_clicked.connect(self._create_new_project)
+        # 削除
+        self._project_panel.delete_project_clicked.connect(self._delete_project)
+        # 名前変更
+        self._project_panel.rename_project_clicked.connect(self._rename_project)
+
+        # 3. スプリッター（self._left_panel_widget）に追加
+        # self._left_panel_widget は UIBuilder で QSplitter として生成されている
+        self._left_panel_widget.addWidget(self._left_top_tabs)
+        self._left_panel_widget.addWidget(self._project_panel)
+        
+        # 初期サイズ比率の設定 (上部 2 : 下部 1 くらい)
+        self._left_panel_widget.setStretchFactor(0, 2)
+        self._left_panel_widget.setStretchFactor(1, 1)
+    
+    def _open_project_file(self, path: Path):
+        """プロジェクトパネルからのファイル読み込み"""
+        # FileOperationsMixin の _open_graph ロジックを再利用するか、
+        # 直接 load を呼ぶヘルパーを使用する
+        if hasattr(self, '_load_graph_from_path'):
+            self._load_graph_from_path(path)
+        else:
+            # 簡易実装（FileOperationsMixinのリファクタリングがまだの場合）
+            try:
+                self._graph = self._serializer.load(path)
+                self._hierarchy_path = [self._graph]
+                self._current_graph = self._graph
+                self._current_file = path
+                if hasattr(self, '_undo_stack'):
+                    self._undo_stack.clear()
+                self._canvas.set_graph(self._current_graph)
+                self._update_all()
+                self._canvas.fit_in_view()
+                self._log(f"プロジェクトを開きました: {path.name}")
+            except Exception as e:
+                from PySide6.QtWidgets import QMessageBox
+                QMessageBox.critical(self, "エラー", f"開けませんでした: {e}")
     
     def _setup_bottom_panel_content(self, builder: UIBuilder) -> None:
         """下部パネルの中身を構築"""
@@ -424,6 +476,10 @@ class MainWindow(
             title += f" - {self._graph.name}"
         if self._current_file:
             title += f" ({self._current_file.name})"
+        
+        # ★追加: 変更がある場合は [*] を付与（Qtが自動で置換・処理します）
+        title += "[*]"
+        
         self.setWindowTitle(title)
     
     def _update_breadcrumb(self) -> None:
@@ -561,6 +617,11 @@ class MainWindow(
         self._update_graph_hash()
         self._record_snapshot_command(description)
         self._log(description)
+        
+        # ★追加: ウィンドウを変更あり状態にする
+        if not self.isWindowModified():
+            self.setWindowModified(True)
+            self._update_title()
 
     def _on_node_moved(self, node_id: str) -> None:
         """ノード移動時"""
@@ -646,3 +707,13 @@ class MainWindow(
         """サンプルグラフを作成"""
         from .sample_graph import create_sample_graph
         create_sample_graph(self)
+
+
+    def closeEvent(self, event) -> None:
+        """アプリ終了時のイベント"""
+        if self._check_unsaved_changes():
+            # プロジェクトのログを保存
+            self._save_project_log()
+            event.accept()
+        else:
+            event.ignore()

@@ -4,12 +4,17 @@
 
 from __future__ import annotations
 from typing import TYPE_CHECKING, Optional
+from pathlib import Path
+
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
     QTreeWidget, QTreeWidgetItem, QGroupBox, QFormLayout, QLineEdit,
-    QPushButton, QScrollArea, QTabWidget
+    QPushButton, QScrollArea, QTabWidget,
+    QTreeView, QFileSystemModel,
+    # ↓↓↓ 【ここを追加】 ↓↓↓
+    QToolButton, QStyle
 )
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QDir
 from PySide6.QtGui import QColor, QFont
 
 if TYPE_CHECKING:
@@ -359,3 +364,132 @@ class TemplatePanel(QWidget):
         if item:
             return item.data(Qt.ItemDataRole.UserRole)
         return None
+
+class ProjectPanel(QWidget):
+    """プロジェクトパネル - プロジェクト管理機能付き"""
+    
+    file_double_clicked = Signal(Path)
+    new_project_clicked = Signal()      # 新規作成シグナル
+    delete_project_clicked = Signal(Path) # 削除シグナル
+    rename_project_clicked = Signal(Path) # 名前変更シグナル
+    
+    def __init__(self, root_path: str = None, parent=None):
+        super().__init__(parent)
+        # root_pathがNoneの場合はProjectConfigから取得
+        if root_path is None:
+            from h_graph.gui.main_window.window.constants import ProjectConfig
+            self._root_path = str(ProjectConfig.get_projects_dir())
+        else:
+            self._root_path = root_path
+        self._setup_ui()
+        
+    def _setup_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(2)
+        
+        # --- ツールバーエリア (ヘッダーとボタン) ---
+        toolbar_layout = QHBoxLayout()
+        toolbar_layout.setContentsMargins(4, 4, 4, 0)
+        
+        header = QLabel("📂 プロジェクト")
+        header.setStyleSheet("font-weight: bold; color: #BBB;")
+        toolbar_layout.addWidget(header)
+        
+        toolbar_layout.addStretch()
+        
+        # 新規作成ボタン (+)
+        self.btn_new = QToolButton()
+        self.btn_new.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
+        self.btn_new.setToolTip("新規プロジェクト作成")
+        self.btn_new.clicked.connect(self.new_project_clicked.emit)
+        toolbar_layout.addWidget(self.btn_new)
+        
+        # 名前変更ボタン
+        self.btn_rename = QToolButton()
+        self.btn_rename.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
+        self.btn_rename.setToolTip("プロジェクト名を変更")
+        self.btn_rename.clicked.connect(self._on_rename_clicked)
+        toolbar_layout.addWidget(self.btn_rename)
+
+        # 削除ボタン (Trash)
+        self.btn_delete = QToolButton()
+        self.btn_delete.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TrashIcon))
+        self.btn_delete.setToolTip("選択したプロジェクトを削除")
+        self.btn_delete.clicked.connect(self._on_delete_clicked)
+        toolbar_layout.addWidget(self.btn_delete)
+        
+        layout.addLayout(toolbar_layout)
+        
+        # --- ファイルツリー ---
+        self.model = QFileSystemModel()
+        self.model.setRootPath(self._root_path)
+        self.model.setNameFilters(["*.json"])
+        self.model.setNameFilterDisables(False)
+        
+        # フォルダ確保
+        target_dir = QDir(self._root_path)
+        if not target_dir.exists():
+            target_dir.mkpath(".")
+        
+        self.tree = QTreeView()
+        self.tree.setModel(self.model)
+        self.tree.setRootIndex(self.model.index(self._root_path))
+        self.tree.setHeaderHidden(True)
+        self.tree.setIndentation(10)
+        
+        # 不要なカラムを隠す
+        for i in range(1, 4):
+            self.tree.hideColumn(i)
+            
+        self.tree.doubleClicked.connect(self._on_double_clicked)
+        layout.addWidget(self.tree)
+    
+    def get_selected_path(self) -> Optional[Path]:
+        """選択されているプロジェクトファイルのパスを取得"""
+        index = self.tree.currentIndex()
+        if not index.isValid() or self.model.isDir(index):
+            return None
+        return Path(self.model.filePath(index))
+    
+    def refresh(self):
+        """ファイルリストを更新"""
+        # QFileSystemModelはファイル変更を自動検知しない場合があるので、
+        # 一度別のパスを設定してから戻すことで強制更新
+        self.model.setRootPath("")
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(50, self._do_refresh)
+    
+    def _do_refresh(self):
+        """実際のリフレッシュ処理"""
+        self.model.setRootPath(self._root_path)
+        self.tree.setRootIndex(self.model.index(self._root_path))
+        # 選択をクリア
+        self.tree.clearSelection()
+
+    def _on_double_clicked(self, index):
+        if self.model.isDir(index):
+            return
+        file_path = self.model.filePath(index)
+        self.file_double_clicked.emit(Path(file_path))
+    
+    def _on_rename_clicked(self):
+        """名前変更ボタン押下時"""
+        index = self.tree.currentIndex()
+        if not index.isValid() or self.model.isDir(index):
+            return
+        file_path = Path(self.model.filePath(index))
+        self.rename_project_clicked.emit(file_path)
+
+    def _on_delete_clicked(self):
+        """削除ボタン押下時"""
+        index = self.tree.currentIndex()
+        if not index.isValid():
+            return
+        
+        # フォルダ選択時は無視（安全のため）
+        if self.model.isDir(index):
+            return
+
+        file_path = Path(self.model.filePath(index))
+        self.delete_project_clicked.emit(file_path)

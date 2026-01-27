@@ -954,6 +954,13 @@
             """ テンプレートリストを更新 ... """
         def get_current_source_id(...):
             """ 現在選択されているテンプレートのsource_idを取得 ... """
+    class ProjectPanel(...):
+        """ プロジェクトパネル - プロジェクト管理機能付き ... """
+        def __init__(...):
+        def _setup_ui(...):
+        def _on_double_clicked(...):
+        def _on_delete_clicked(...):
+            """ 削除ボタン押下時 ... """
   📄 snapshot.py
     class SnapshotManager(...):
         """ スナップショットベースのUndo/Redo管理 ... """
@@ -1027,7 +1034,9 @@
         def _setup_ui(...):
             """ UIを構築（3ペイン・ネスティングスプリッター構成） ... """
         def _setup_left_panel_content(...):
-            """ 左パネルの中身を構築 ... """
+            """ 左パネルの中身を構築（上下分割） ... """
+        def _open_project_file(...):
+            """ プロジェクトパネルからのファイル読み込み ... """
         def _setup_bottom_panel_content(...):
             """ 下部パネルの中身を構築 ... """
         def _configure_splitters(...):
@@ -1104,6 +1113,8 @@
             """ Aboutダイアログを表示 ... """
         def _create_sample_graph(...):
             """ サンプルグラフを作成 ... """
+        def closeEvent(...):
+            """ アプリ終了時のイベント ... """
   📄 sample_graph.py
     def create_sample_graph(...):
         """ サンプルグラフを作成 ... """
@@ -1149,12 +1160,22 @@
             """ 新規グラフを作成 ... """
         def _open_graph(...):
             """ グラフファイルを開く ... """
+        def _open_graph(...):
+            """ グラフファイルを開く（ダイアログ経由） ... """
+        def _load_graph_from_path(...):
+            """ 指定パスからグラフを読み込む（変更チェック付き） ... """
         def _save_graph(...):
             """ グラフを保存 ... """
         def _save_graph_as(...):
             """ 名前を付けてグラフを保存 ... """
         def _do_save(...):
             """ 実際の保存処理 ... """
+        def _create_new_project(...):
+            """ 新規プロジェクトを作成 ... """
+        def _delete_project(...):
+            """ プロジェクトファイルの削除 ... """
+        def _check_unsaved_changes(...):
+            """ 未保存の変更があるか確認する ... """
   📄 navigation.py
     class NavigationCommand(...):
         """ ナビゲーション操作を記録するコマンド ... """
@@ -1162,6 +1183,8 @@
         def _do_execute(...):
         def _do_undo(...):
         def _do_redo(...):
+        def redo(...):
+            """ コマンドを再実行（_do_redoを呼び出す） ... """
         def id(...):
         def mergeWith(...):
         def can_merge(...):
@@ -1224,6 +1247,8 @@
         def _do_execute(...):
         def _do_undo(...):
         def _do_redo(...):
+        def redo(...):
+            """ コマンドを再実行（_do_redoを呼び出す） ... """
         def id(...):
         def mergeWith(...):
         def can_merge(...):

@@ -293,7 +293,6 @@ class Graph(GraphElement):
         port_type = target_internal_port.port_type
         
         # 1. 親ノード上のポート作成（名前衝突の回避）
-        # 同名のポートが既に親ノードにある場合は、_1, _2 などのサフィックスを付与する
         unique_name = original_name
         counter = 1
         while parent_node.get_port(unique_name) is not None:
@@ -303,41 +302,52 @@ class Graph(GraphElement):
         parent_port = parent_node.create_port(unique_name, direction=direction, port_type=port_type)
         
         # 2. Interface Node の解決 (検索 or 作成)
-        # Scene側の命名規則(IF_...)に合わせて作成・取得する
-        # ここではユニーク化した親ポート名(unique_name)を基準にする必要がある
         if_node = self._ensure_interface_node(inner_graph, parent_port, direction, target_internal_port.owner.position)
         
         # Interface Node上の適切な接続ポートを取得
         required_if_dir = PortDirection.OUTPUT if direction == PortDirection.INPUT else PortDirection.INPUT
-        
-        # Sceneの仕様に合わせてポート名を親ポート名(unique_name)と一致させる
         if_port = next((p for p in if_node.ports if p.name == unique_name and p.direction == required_if_dir), None)
         
         if not if_port:
             if_port = if_node.create_port(unique_name, direction=required_if_dir, port_type=port_type, multiplicity=999)
 
         # 3. エッジの再配線
+        # 修正: 接続順序を「再接続(解放) -> 新規接続」の順に行うことで、Multiplicity=1のポート詰まりを防ぐ
         for original_edge in external_edges:
-            # A. 外部グラフ側の接続 (Bridge Edge)
-            if direction == PortDirection.INPUT:
-                # 外部ソース -> 親ポート
-                self.connect(original_edge.source_port, parent_port, edge_type=original_edge.edge_type)
-            else:
-                # 親ポート -> 外部ターゲット
-                self.connect(parent_port, original_edge.target_port, edge_type=original_edge.edge_type)
-            
-            # B. 内部グラフ側の接続 (Delegation Edge)
-            # 元のエッジオブジェクトを再利用して内部グラフに移動させる
+            # グラフの管理リストから先に削除（完全削除ではなく、リストからの除外）
             if original_edge in self._edges:
                 self._edges.remove(original_edge)
-            
+
+            # エッジタイプを保存
+            e_type = original_edge.edge_type
+
             if direction == PortDirection.INPUT:
-                # Interface(Out) -> 内部ターゲット
+                # Case: [External] -> [Internal]
+                external_source = original_edge.source_port
+                
+                # A. 内部エッジ化 (Delegation Edge)
+                # [External] -> [Internal] を [Interface] -> [Internal] に変更
+                # 重要: これにより external_source の接続スロットが解放される
                 original_edge.reconnect(new_source=if_port)
+                
+                # B. 外部グラフ側の接続 (Bridge Edge)
+                # [External] -> [Parent]
+                self.connect(external_source, parent_port, edge_type=e_type)
+
             else:
-                # 内部ソース -> Interface(In)
+                # Case: [Internal] -> [External]
+                external_target = original_edge.target_port
+                
+                # A. 内部エッジ化 (Delegation Edge)
+                # [Internal] -> [External] を [Internal] -> [Interface] に変更
+                # 重要: これにより external_target の接続スロットが解放される
                 original_edge.reconnect(new_target=if_port)
+                
+                # B. 外部グラフ側の接続 (Bridge Edge)
+                # [Parent] -> [External]
+                self.connect(parent_port, external_target, edge_type=e_type)
             
+            # 内部グラフに登録
             inner_graph.add_edge(original_edge)
 
     def _ensure_interface_node(
