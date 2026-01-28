@@ -205,7 +205,7 @@ class Graph(GraphElement):
         return parent_node
 
     def _calculate_bounds(self, nodes: List[Node]) -> Tuple[Point, Size]:
-        """ノード群を包含する矩形領域を計算"""
+        """ノード群を包含する矩形領域を計算（選択範囲に一致）"""
         xs = [n.position.x for n in nodes]
         ys = [n.position.y for n in nodes]
         # 右下座標の計算にはwidth/heightが必要
@@ -215,11 +215,11 @@ class Graph(GraphElement):
         min_x, min_y = min(xs), min(ys)
         max_x, max_y = max(max_xs), max(max_ys)
         
-        margin = 60
-        width = max_x - min_x + margin * 2
-        height = max_y - min_y + margin * 2
+        # マージンなしで選択範囲に一致
+        width = max_x - min_x
+        height = max_y - min_y
         
-        return Point(min_x - margin, min_y - margin), Size(width, height)
+        return Point(min_x, min_y), Size(width, height)
 
     def _classify_grouping_edges(self, nodes_set: Set[Node]) -> Tuple[List[Edge], Dict[Port, List[Edge]], Dict[Port, List[Edge]]]:
         """
@@ -386,8 +386,17 @@ class Graph(GraphElement):
         # Domainが必要とするメタデータを設定
         if_node.set_metadata("bound_port_id", parent_port.instance_id)
         
-        # 配置決定 (簡易ロジック: 左端 or 右端)
-        x_pos = 20 if direction == PortDirection.INPUT else (graph.owner_node.size.width if graph.owner_node else 400) - 60
+        # 配置決定: 元グラフの左右に配置
+        # INPUTは左側（元グラフの左外側）、OUTPUTは右側（元グラフの右外側）
+        if direction == PortDirection.INPUT:
+            # 元グラフの左側に配置（元グラフから9px左）
+            x_pos = -90
+        else:
+            # 元グラフの右側に配置
+            if graph.owner_node:
+                x_pos = graph.owner_node.size.width + 50
+            else:
+                x_pos = 450
         # Y座標は参照ノードのY座標に合わせると自然に見える
         if_node.position = Point(x_pos, reference_pos.y)
         if_node.size = Size(40, 40)

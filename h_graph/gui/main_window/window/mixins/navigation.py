@@ -174,6 +174,9 @@ class NavigationMixin:
         
         if hasattr(self._canvas, 'graph_scene'):
             self._canvas.graph_scene.refresh_all_node_styles()
+        
+        # 内部グラフ全体が見えるようにビューをフィット
+        self._canvas.fit_in_view()
 
     def _go_back(self: "MainWindow") -> None:
         """履歴を1つ戻る"""

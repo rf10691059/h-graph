@@ -86,5 +86,5 @@ def create_sample_graph(window: "MainWindow") -> None:
     
     # ログ出力
     window._log("サンプルグラフを作成しました")
-    window._log("📦 Processorは複合ノード - ダブルクリックで内部へ移動")
+    window._log("Processorは複合ノード - ダブルクリックで内部へ移動")
     window._log("ノードを選択すると右側に3層ID体系が表示されます")

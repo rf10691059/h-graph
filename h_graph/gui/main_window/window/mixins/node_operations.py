@@ -67,6 +67,16 @@ class NodeOperationsMixin:
             self._record_snapshot_command(f"内部化: {name}")
             self._log(f"内部化: {name} ({len(nodes)}ノードを内部グラフに移動)")
     
+    def _expand_node(self: "MainWindow", node: "Node") -> None:
+        """指定ノードを展開（右クリックメニューから）"""
+        if node.inner_graph is None:
+            return
+        if not self._has_inner_content(node):
+            QMessageBox.warning(self, "展開", "このノードには内部コンテンツがありません")
+            return
+        
+        self._expand_node_with_edge_preservation(node)
+    
     def _ungroup_selected(self: "MainWindow") -> None:
         """選択ノードを展開"""
         from h_graph.gui.items import NodeItem

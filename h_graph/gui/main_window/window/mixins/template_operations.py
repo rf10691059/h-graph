@@ -153,12 +153,96 @@ class TemplateOperationsMixin:
         self._log(f"テンプレート登録: {name} (Source: {new_source_id[:8]}...)")
 
     def _remove_template(self: "MainWindow") -> None:
-        """テンプレートを削除"""
+        """テンプレートを削除（選択中のもの）"""
         source_id = self._template_panel.get_current_source_id()
+        if source_id:
+            self._remove_template_by_id(source_id)
+    
+    def _remove_template_by_id(self: "MainWindow", source_id: str) -> None:
+        """指定したIDのテンプレートを削除"""
         if source_id:
             self._template_registry.unregister(source_id)
             self._template_panel.update_templates(self._template_registry.list_all())
             self._log("テンプレートを削除しました")
+    
+    def _rename_template(self: "MainWindow", source_id: str, new_name: str) -> None:
+        """テンプレートの名前を変更"""
+        from PySide6.QtWidgets import QMessageBox
+        
+        if self._template_registry.rename(source_id, new_name):
+            self._template_panel.update_templates(self._template_registry.list_all())
+            self._log(f"テンプレート名を変更: {new_name}")
+        else:
+            QMessageBox.warning(self, "名前変更失敗", "同じ名前のテンプレートが既に存在します")
+    
+    def _preview_template(self: "MainWindow", source_id: str) -> None:
+        """テンプレートのプレビューを表示（グラフビュー）"""
+        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QGraphicsView, QGraphicsScene
+        from PySide6.QtGui import QPainter
+        from PySide6.QtCore import Qt
+        from h_graph.gui.items import NodeItem, EdgeItem
+        
+        entry = self._template_registry.get(source_id)
+        if not entry:
+            return
+        
+        node = entry.node
+        
+        # プレビューダイアログを作成
+        dialog = QDialog(self)
+        dialog.setWindowTitle(f"テンプレートプレビュー: {entry.name}")
+        dialog.setMinimumSize(500, 400)
+        
+        layout = QVBoxLayout(dialog)
+        
+        # ヘッダー情報
+        header = QLabel(f"<h3>{entry.name}</h3><p>{entry.description}</p>")
+        header.setTextFormat(Qt.TextFormat.RichText)
+        layout.addWidget(header)
+        
+        # グラフビューを作成
+        scene = QGraphicsScene()
+        view = QGraphicsView(scene)
+        view.setRenderHint(QPainter.RenderHint.Antialiasing)
+        view.setMinimumHeight(250)
+        
+        # ノードを表示
+        if node.is_composite and node.inner_graph:
+            # 内部グラフがある場合はそれを表示
+            inner = node.inner_graph
+            node_items = {}
+            
+            for n in inner.nodes:
+                item = NodeItem(n)
+                scene.addItem(item)
+                node_items[n.instance_id] = item
+            
+            for edge in inner.edges:
+                src_item = node_items.get(edge.source_port.owner.instance_id)
+                tgt_item = node_items.get(edge.target_port.owner.instance_id)
+                if src_item and tgt_item:
+                    src_port = src_item.get_port_item(edge.source_port.instance_id)
+                    tgt_port = tgt_item.get_port_item(edge.target_port.instance_id)
+                    if src_port and tgt_port:
+                        edge_item = EdgeItem(edge, src_port, tgt_port)
+                        scene.addItem(edge_item)
+        else:
+            # 単一ノードの場合
+            item = NodeItem(node)
+            scene.addItem(item)
+        
+        # 全体を表示
+        view.fitInView(scene.itemsBoundingRect().adjusted(-30, -30, 30, 30), 
+                      Qt.AspectRatioMode.KeepAspectRatio)
+        
+        layout.addWidget(view)
+        
+        # 閉じるボタン
+        close_btn = QPushButton("閉じる")
+        close_btn.clicked.connect(dialog.accept)
+        layout.addWidget(close_btn)
+        
+        dialog.exec()
     
     def _instantiate_template(self: "MainWindow", source_id: str) -> None:
         """テンプレートからインスタンスを生成"""
@@ -187,8 +271,13 @@ class TemplateOperationsMixin:
             nodes_to_place = [instance]
             target_size = instance.size
 
-        # 重ならない位置を探す
-        start_pos = Point(200, 200)
+        # 重ならない位置を探す（画面中央付近を開始点に）
+        view_center = self._canvas.get_view_center()
+        # ノードの左上が中央になるよう調整
+        start_pos = Point(
+            view_center.x() - target_size.width / 2,
+            view_center.y() - target_size.height / 2
+        )
         place_pos = self._find_free_position(start_pos, target_size)
 
         if is_pattern_mode:

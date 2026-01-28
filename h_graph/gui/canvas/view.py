@@ -32,6 +32,7 @@ class GraphCanvas(QGraphicsView):
     enter_node_requested = Signal(object)
     register_template_requested = Signal()
     group_nodes_requested = Signal()
+    expand_node_requested = Signal(object)  # 展開リクエストシグナル
     
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -83,6 +84,12 @@ class GraphCanvas(QGraphicsView):
         """グラフをセット"""
         self._scene.set_graph(graph, parent_node)
         self.centerOn(0, 0)
+    
+    def get_view_center(self) -> QPointF:
+        """現在表示されているビューの中央位置をシーン座標で取得"""
+        viewport_rect = self.viewport().rect()
+        center_in_viewport = viewport_rect.center()
+        return self.mapToScene(center_in_viewport)
     
     # ==================== イベント処理 ====================
     
@@ -251,7 +258,9 @@ class GraphCanvas(QGraphicsView):
         """全ノードが見えるようにズーム"""
         items_rect = self._scene.itemsBoundingRect()
         if not items_rect.isEmpty():
-            self.fitInView(items_rect.adjusted(-50, -50, 50, 50), 
+            # マージンを大きくしてよりズームアウト
+            margin = 150
+            self.fitInView(items_rect.adjusted(-margin, -margin, margin, margin), 
                           Qt.AspectRatioMode.KeepAspectRatio)
             self._zoom_factor = self.transform().m11()
     
@@ -339,17 +348,17 @@ class GraphCanvas(QGraphicsView):
 
     def _build_multi_selection_menu(self, menu: QMenu):
         """複数選択時のメニューを構築"""
-        group_action = menu.addAction("📦 選択範囲を内部化 (Group)")
+        group_action = menu.addAction("選択範囲を内部化 (Group)")
         group_action.triggered.connect(self.group_nodes_requested.emit)
         
         menu.addSeparator()
 
-        action = menu.addAction("💾 選択範囲をテンプレートとして登録")
+        action = menu.addAction("選択範囲をテンプレートとして登録")
         action.triggered.connect(self.register_template_requested.emit)
         
         menu.addSeparator()
         
-        menu.addAction("🗑️ 選択項目を削除").triggered.connect(
+        menu.addAction("選択項目を削除").triggered.connect(
             lambda: self._scene.remove_selected()
         )
     
@@ -359,20 +368,24 @@ class GraphCanvas(QGraphicsView):
         node_item.setSelected(True)
         
         if node_item.has_inner_content():
-            menu.addAction(f"📂 '{node_item.node.name}' の内部を表示").triggered.connect(
+            menu.addAction(f"'{node_item.node.name}' の内部を表示").triggered.connect(
                 lambda: self.enter_node_requested.emit(node_item.node)
             )
+            # 展開オプションを追加
+            menu.addAction(f"'{node_item.node.name}' を展開").triggered.connect(
+                lambda: self._expand_node_requested(node_item)
+            )
         else:
-            menu.addAction(f"➕ '{node_item.node.name}' の内部を作成").triggered.connect(
+            menu.addAction(f"'{node_item.node.name}' の内部を作成").triggered.connect(
                 lambda: self.enter_node_requested.emit(node_item.node)
             )
         
         menu.addSeparator()
-        menu.addAction("💾 テンプレートとして登録").triggered.connect(
+        menu.addAction("テンプレートとして登録").triggered.connect(
             self.register_template_requested.emit
         )
 
-        port_menu = menu.addMenu("🔌 ポートを編集")
+        port_menu = menu.addMenu("ポートを編集")
         port_menu.addAction("入力ポートを追加").triggered.connect(
             lambda: self._add_port_to_node(node_item, PortDirection.INPUT)
         )
@@ -382,19 +395,31 @@ class GraphCanvas(QGraphicsView):
         if len(node_item.node.ports) > 0:
             port_menu.addSeparator()
             for port in node_item.node.ports:
-                port_menu.addAction(f"❌ '{port.name}' を削除").triggered.connect(
+                port_menu.addAction(f"'{port.name}' を削除").triggered.connect(
                     lambda checked, p=port: self._remove_port_from_node(node_item, p)
+                )
+        
+        # ポート順序変更サブメニュー
+        if len(node_item.node.ports) > 1:
+            order_menu = menu.addMenu("ポート順序を変更")
+            for port in node_item.node.ports:
+                port_submenu = order_menu.addMenu(f"'{port.name}'")
+                port_submenu.addAction("上へ移動").triggered.connect(
+                    lambda checked, p=port: self._move_port_by_name(node_item, p.name, 'up')
+                )
+                port_submenu.addAction("下へ移動").triggered.connect(
+                    lambda checked, p=port: self._move_port_by_name(node_item, p.name, 'down')
                 )
         
         menu.addSeparator()
         
-        menu.addAction("✏️ 名前を変更").triggered.connect(
+        menu.addAction("名前を変更").triggered.connect(
             lambda: self._rename_node(node_item)
         )
-        menu.addAction("📋 複製").triggered.connect(
+        menu.addAction("複製").triggered.connect(
             lambda: self._duplicate_node(node_item)
         )
-        menu.addAction("🗑️ 削除").triggered.connect(
+        menu.addAction("削除").triggered.connect(
             lambda: self._scene.remove_selected()
         )
     
@@ -403,47 +428,56 @@ class GraphCanvas(QGraphicsView):
         self._scene.clearSelection()
         edge_item.setSelected(True)
         
-        menu.addAction("🗑️ エッジを削除").triggered.connect(
+        menu.addAction("エッジを削除").triggered.connect(
             lambda: self._scene.remove_selected()
         )
-        menu.addAction("🔄 接続先を変更").triggered.connect(
+        menu.addAction("接続先を変更").triggered.connect(
             lambda: self._scene.start_edge_reconnection(edge_item, 'target')
         )
     
     def _build_port_menu(self, menu: QMenu, port_item: PortItem):
         """ポートメニューを構築"""
-        menu.addAction(f"🔗 '{port_item.port.name}' から接続").triggered.connect(
+        menu.addAction(f"'{port_item.port.name}' から接続").triggered.connect(
             lambda: self._scene.start_connection(port_item)
         )
         
         if port_item.edges:
-            menu.addAction(f"✂️ 接続を切断 ({len(port_item.edges)}本)").triggered.connect(
+            menu.addAction(f"接続を切断 ({len(port_item.edges)}本)").triggered.connect(
                 lambda: self._disconnect_port(port_item)
             )
+        
+        menu.addSeparator()
+        
+        # ポートの上下移動
+        menu.addAction("上へ移動").triggered.connect(
+            lambda: self._move_port(port_item, 'up')
+        )
+        menu.addAction("下へ移動").triggered.connect(
+            lambda: self._move_port(port_item, 'down')
+        )
     
     def _build_empty_menu(self, menu: QMenu, scene_pos: QPointF):
         """空の位置でのメニューを構築"""
-        add_menu = menu.addMenu("➕ ノードを追加")
+        add_menu = menu.addMenu("ノードを追加")
         
-        add_menu.addAction("📥 入力ノード").triggered.connect(
-            lambda: self._add_node_at(scene_pos, "入力", [("out", "OUTPUT")])
+        add_menu.addAction("入力ノード").triggered.connect(
+            lambda: self._add_node_with_dialog(scene_pos, "入力", [("out", "OUTPUT")])
         )
-        add_menu.addAction("📤 出力ノード").triggered.connect(
-            lambda: self._add_node_at(scene_pos, "出力", [("in", "INPUT")])
+        add_menu.addAction("出力ノード").triggered.connect(
+            lambda: self._add_node_with_dialog(scene_pos, "出力", [("in", "INPUT")])
         )
-        add_menu.addAction("⚙️ 処理ノード").triggered.connect(
-            lambda: self._add_node_at(scene_pos, "処理", [("in", "INPUT"), ("out", "OUTPUT")])
+        add_menu.addAction("処理ノード").triggered.connect(
+            lambda: self._add_node_with_dialog(scene_pos, "処理", [("in", "INPUT"), ("out", "OUTPUT")])
         )
-        add_menu.addAction("🔀 分岐ノード").triggered.connect(
-            lambda: self._add_node_at(scene_pos, "分岐", [("in", "INPUT"), ("out1", "OUTPUT"), ("out2", "OUTPUT")])
+        add_menu.addAction("分岐ノード").triggered.connect(
+            lambda: self._add_node_with_dialog(scene_pos, "分岐", [("in", "INPUT"), ("out1", "OUTPUT"), ("out2", "OUTPUT")])
         )
     
     def _add_view_menu(self, menu: QMenu):
         """表示メニューを追加"""
         menu.addSeparator()
-        view_menu = menu.addMenu("👁️ 表示")
+        view_menu = menu.addMenu("表示")
         view_menu.addAction("全体を表示 (F)").triggered.connect(self.fit_in_view)
-        view_menu.addAction("ズームをリセット").triggered.connect(self._reset_zoom)
     
     # ==================== ノード操作 ====================
     
@@ -454,7 +488,7 @@ class GraphCanvas(QGraphicsView):
         final_pos = self._find_non_overlapping_position(pos)
         
         node = Node(
-            name=f"{name}_{len(self._scene._node_items) + 1}",
+            name=name,
             role=NodeRole.PRIMITIVE,
             position=Point(final_pos.x(), final_pos.y())
         )
@@ -464,6 +498,20 @@ class GraphCanvas(QGraphicsView):
             node.add_port(Port(name=port_name, direction=direction))
         
         self._scene.add_node(node)
+    
+    def _add_node_with_dialog(self, pos: QPointF, default_type: str, ports: list):
+        """ダイアログで名前を聞いてノードを追加"""
+        from PySide6.QtWidgets import QInputDialog
+        
+        # デフォルト名を生成
+        default_name = f"{default_type}_{len(self._scene._node_items) + 1}"
+        
+        name, ok = QInputDialog.getText(
+            self, "ノードの追加", "ノード名:", text=default_name
+        )
+        
+        if ok and name.strip():
+            self._add_node_at(pos, name.strip(), ports)
     
     def _find_non_overlapping_position(self, pos: QPointF) -> QPointF:
         """既存ノードと重ならない位置を探す"""
@@ -551,3 +599,31 @@ class GraphCanvas(QGraphicsView):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             bindings = dialog.get_bindings()
             node_item.node.port_bindings = bindings
+    
+    def _move_port(self, port_item: PortItem, direction: str):
+        """ポートを上下に移動"""
+        node_item = port_item.parentItem()
+        if not node_item or not hasattr(node_item, 'node'):
+            return
+        
+        node = node_item.node
+        port_name = port_item.port.name
+        
+        if node.move_port(port_name, direction):
+            self._scene._rebuild_node_item(node_item)
+            self._scene.graph_modified.emit(f"ポート順序変更: {port_name}")
+    
+    def _move_port_by_name(self, node_item: NodeItem, port_name: str, direction: str):
+        """ノードのポートを名前指定で上下に移動"""
+        if not node_item or not hasattr(node_item, 'node'):
+            return
+        
+        node = node_item.node
+        
+        if node.move_port(port_name, direction):
+            self._scene._rebuild_node_item(node_item)
+            self._scene.graph_modified.emit(f"ポート順序変更: {port_name}")
+    
+    def _expand_node_requested(self, node_item: NodeItem):
+        """ノードの展開をリクエスト"""
+        self.expand_node_requested.emit(node_item.node)

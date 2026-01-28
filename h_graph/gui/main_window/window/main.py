@@ -174,7 +174,9 @@ class MainWindow(
         self._template_panel = TemplatePanel()
         self._template_panel.template_double_clicked.connect(self._instantiate_template)
         self._template_panel.register_clicked.connect(self._register_as_template)
-        self._template_panel.remove_clicked.connect(self._remove_template)
+        self._template_panel.remove_clicked.connect(self._remove_template_by_id)
+        self._template_panel.rename_clicked.connect(self._rename_template)
+        self._template_panel.preview_clicked.connect(self._preview_template)
         self._left_top_tabs.addTab(self._template_panel, "テンプレート")
 
         # 2. 下部: プロジェクト（ファイル）パネル
@@ -277,6 +279,7 @@ class MainWindow(
         # コンテキストメニューからのリクエスト接続
         self._canvas.register_template_requested.connect(self._register_as_template)
         self._canvas.group_nodes_requested.connect(self._group_selected)
+        self._canvas.expand_node_requested.connect(self._expand_node)
         
         self._property_panel.port_order_changed.connect(self._on_port_order_changed)
 
@@ -512,7 +515,7 @@ class MainWindow(
                 continue
             
             has_content = self._has_inner_content(node)
-            prefix = "📦 " if has_content else "⬡ "
+            prefix = "[+] " if has_content else ""
             
             item = QListWidgetItem(f"{prefix}{node.name}")
             item.setData(Qt.ItemDataRole.UserRole, node.instance_id)

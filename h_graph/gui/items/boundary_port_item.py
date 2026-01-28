@@ -68,7 +68,7 @@ class BoundaryPortItem(QGraphicsRectItem):
         self._label.setFont(QFont("Arial", 11, QFont.Weight.Bold))
         
         # 親ノード名ラベル
-        self._parent_label = QGraphicsTextItem(f"🔗 {self.parent_node_name}", self)
+        self._parent_label = QGraphicsTextItem(f"{self.parent_node_name}", self)
         self._parent_label.setDefaultTextColor(QColor("#90CAF9"))
         self._parent_label.setFont(QFont("Arial", 8))
         
@@ -103,7 +103,7 @@ class BoundaryPortItem(QGraphicsRectItem):
         
         tooltip = f"親ノード '{self.parent_node_name}' の{('入力' if self.is_input else '出力')}ポート: {self.port.name}\n"
         tooltip += "このポートは親グラフとの境界を表します\n"
-        tooltip += "⚠️ 内部グラフからの直接接続はできません"
+        tooltip += "内部グラフからの直接接続はできません"
         self.setToolTip(tooltip)
     
     # ==================== イベントハンドラ ====================

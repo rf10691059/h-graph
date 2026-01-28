@@ -132,8 +132,8 @@
       "name": "Group_9",
       "role": "COMPOSITE",
       "position": {
-        "x": 158.9009523026317,
-        "y": -13.193501117044363
+        "x": 199.35079353643363,
+        "y": 6.023765972890288
       },
       "size": {
         "width": 225.39554388260524,
@@ -213,8 +213,8 @@
             "name": "出力ノード",
             "role": "INSTANCE",
             "position": {
-              "x": 409.8623736174274,
-              "y": 60.0
+              "x": -8.837613054483654,
+              "y": -136.92282478176645
             },
             "size": {
               "width": 100,
@@ -238,249 +238,12 @@
                   "y": 0
                 },
                 "metadata": {}
-              }
-            ]
-          },
-          {
-            "type": "Node",
-            "identity": {
-              "instance_id": "0ba28d17-bd88-4933-9b67-11aac1630153",
-              "source_id": "689ca548-0004-4db1-8177-f4acb4e4faba",
-              "semantic_hash": ""
-            },
-            "name": "合流ノード",
-            "role": "INSTANCE",
-            "position": {
-              "x": 361.65911325235965,
-              "y": 220.1592199226445
-            },
-            "size": {
-              "width": 100,
-              "height": 60
-            },
-            "metadata": {},
-            "ports": [
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "1c5c6ac3-3aab-4f74-a790-80832164ba3b",
-                  "source_id": "7475a939-3b3f-45bd-ab86-a470ecaa565a",
-                  "semantic_hash": ""
-                },
-                "name": "in1",
-                "port_type": "GENERIC",
-                "direction": "INPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
               },
               {
                 "type": "Port",
                 "identity": {
-                  "instance_id": "6e0edbe6-ebcb-4047-b12b-b10cec65694a",
-                  "source_id": "37759ae7-005a-4c26-8c71-e31e7d21f974",
-                  "semantic_hash": ""
-                },
-                "name": "in2",
-                "port_type": "GENERIC",
-                "direction": "INPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              },
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "b9afcb94-5c4f-4f17-840a-5a191ec9dabf",
-                  "source_id": "f8a1e776-976a-4e0e-9248-c151d85f5e70",
-                  "semantic_hash": ""
-                },
-                "name": "out",
-                "port_type": "GENERIC",
-                "direction": "OUTPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              }
-            ]
-          },
-          {
-            "type": "Node",
-            "identity": {
-              "instance_id": "994643b9-4506-425c-92b4-ae38a1d43966",
-              "source_id": "304d3ff4-6d0e-43d2-92bf-c097b87cff55",
-              "semantic_hash": ""
-            },
-            "name": "分岐ノード",
-            "role": "INSTANCE",
-            "position": {
-              "x": 233.37624292596962,
-              "y": 108.20326036506773
-            },
-            "size": {
-              "width": 100,
-              "height": 60
-            },
-            "metadata": {},
-            "ports": [
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "40b4a08e-31dc-4246-9b83-3f895e2cda09",
-                  "source_id": "ca727ce8-b429-4480-ac0b-f4b1c183e6db",
-                  "semantic_hash": ""
-                },
-                "name": "in",
-                "port_type": "GENERIC",
-                "direction": "INPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              },
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "3077196f-dd8c-4cd6-a24f-c80a0924b182",
-                  "source_id": "18662772-d16b-47ff-9777-d05dd5340561",
-                  "semantic_hash": ""
-                },
-                "name": "out1",
-                "port_type": "GENERIC",
-                "direction": "OUTPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              },
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "b51d6155-73fe-4ec0-bb50-34b55dd15ed6",
-                  "source_id": "9fbb1e3a-41ad-4d51-bab7-efd7843fc31b",
-                  "semantic_hash": ""
-                },
-                "name": "out2",
-                "port_type": "GENERIC",
-                "direction": "OUTPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              }
-            ]
-          },
-          {
-            "type": "Node",
-            "identity": {
-              "instance_id": "3fc2e91a-a142-4d6c-bbdc-10f1fd044a65",
-              "source_id": "8194f1bc-a5c9-452d-a0ef-42c108940192",
-              "semantic_hash": ""
-            },
-            "name": "入力ノード",
-            "role": "INSTANCE",
-            "position": {
-              "x": 62.3324158241162,
-              "y": 275.35972776006076
-            },
-            "size": {
-              "width": 100,
-              "height": 60
-            },
-            "metadata": {},
-            "ports": [
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "55900b8d-5b11-4ed2-81e0-86bf5d517410",
-                  "source_id": "00bdefc7-1101-4d08-af86-382a66936f13",
-                  "semantic_hash": ""
-                },
-                "name": "out",
-                "port_type": "GENERIC",
-                "direction": "OUTPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              }
-            ]
-          },
-          {
-            "type": "Node",
-            "identity": {
-              "instance_id": "17b1fae5-09ed-4d3d-b779-1699166dbd51",
-              "source_id": "689ca548-0004-4db1-8177-f4acb4e4faba",
-              "semantic_hash": ""
-            },
-            "name": "合流ノード",
-            "role": "INSTANCE",
-            "position": {
-              "x": 60.0,
-              "y": 89.54393377213827
-            },
-            "size": {
-              "width": 100,
-              "height": 60
-            },
-            "metadata": {},
-            "ports": [
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "253e2244-675c-44ce-9ccb-6076bb71d8d7",
-                  "source_id": "7475a939-3b3f-45bd-ab86-a470ecaa565a",
-                  "semantic_hash": ""
-                },
-                "name": "in1",
-                "port_type": "GENERIC",
-                "direction": "INPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              },
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "3f291044-c8ea-4c3a-bd86-e1295406acc3",
-                  "source_id": "37759ae7-005a-4c26-8c71-e31e7d21f974",
-                  "semantic_hash": ""
-                },
-                "name": "in2",
-                "port_type": "GENERIC",
-                "direction": "INPUT",
-                "multiplicity": 1,
-                "position": {
-                  "x": 0,
-                  "y": 0
-                },
-                "metadata": {}
-              },
-              {
-                "type": "Port",
-                "identity": {
-                  "instance_id": "6e0d4e7d-3680-46db-af57-e584f0a5ecf3",
-                  "source_id": "f8a1e776-976a-4e0e-9248-c151d85f5e70",
+                  "instance_id": "ccd9ab6a-e882-4c6f-b1e6-564a2736fb01",
+                  "source_id": "1548faa3-4772-4f89-afa1-6d478b5d19b4",
                   "semantic_hash": ""
                 },
                 "name": "out",
@@ -620,18 +383,837 @@
                 "metadata": {}
               }
             ]
+          },
+          {
+            "type": "Node",
+            "identity": {
+              "instance_id": "aac8f198-29cb-4e1e-85ce-c3c31d610fe8",
+              "source_id": "37d7fc76-5b96-459e-9190-dd86ec28534d",
+              "semantic_hash": ""
+            },
+            "name": "出力ノード",
+            "role": "INSTANCE",
+            "position": {
+              "x": 721.5937732727062,
+              "y": -9.699116719587607
+            },
+            "size": {
+              "width": 100,
+              "height": 60
+            },
+            "metadata": {},
+            "ports": [
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "d94da1b3-8be4-4fa4-b910-10836825e9ed",
+                  "source_id": "ca8fcb10-c4ff-45be-a02c-166322f8745b",
+                  "semantic_hash": ""
+                },
+                "name": "in",
+                "port_type": "GENERIC",
+                "direction": "INPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              }
+            ]
+          },
+          {
+            "type": "Node",
+            "identity": {
+              "instance_id": "7997bc0d-1359-4b0b-8f7d-48c9172f1025",
+              "source_id": "062bc32b-fc8a-454e-b3ed-e8c227509943",
+              "semantic_hash": ""
+            },
+            "name": "分岐ノード",
+            "role": "INSTANCE",
+            "position": {
+              "x": 276.43350678574234,
+              "y": -213.96350046380803
+            },
+            "size": {
+              "width": 100,
+              "height": 60
+            },
+            "metadata": {},
+            "ports": [
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "b3259e9d-b924-4979-ae91-7b2063aa03ee",
+                  "source_id": "72fdf97d-c8b7-4005-b953-93f81226a7cf",
+                  "semantic_hash": ""
+                },
+                "name": "in",
+                "port_type": "GENERIC",
+                "direction": "INPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              },
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "c0d26ae4-6541-4a6e-8fd0-4f5e6acccd27",
+                  "source_id": "88e63c6e-49c6-48a8-94a5-c762f3046745",
+                  "semantic_hash": ""
+                },
+                "name": "out1",
+                "port_type": "GENERIC",
+                "direction": "OUTPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              },
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "592d86c7-26e1-45f7-b451-6e7146109d21",
+                  "source_id": "a2dac092-e8c2-41bd-8e5e-b7f7db3492fe",
+                  "semantic_hash": ""
+                },
+                "name": "out2",
+                "port_type": "GENERIC",
+                "direction": "OUTPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              }
+            ]
+          },
+          {
+            "type": "Node",
+            "identity": {
+              "instance_id": "a1fbc5ea-0cc2-4053-b529-2d588927190a",
+              "source_id": "0f4eeb5c-939f-4f27-a3e1-acd87e8f0fab",
+              "semantic_hash": ""
+            },
+            "name": "合流ノード",
+            "role": "INSTANCE",
+            "position": {
+              "x": 571.0038199085483,
+              "y": -156.4653259132258
+            },
+            "size": {
+              "width": 100,
+              "height": 60
+            },
+            "metadata": {},
+            "ports": [
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "f166bb8c-495d-4024-b815-91cf244ed3b8",
+                  "source_id": "fec63b84-0d10-49c4-9ecc-f737c8558cf7",
+                  "semantic_hash": ""
+                },
+                "name": "in1",
+                "port_type": "GENERIC",
+                "direction": "INPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              },
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "b033b221-94d9-4e47-b320-0e23ac80a660",
+                  "source_id": "0096d71d-51a7-4871-838f-722ee16ba14d",
+                  "semantic_hash": ""
+                },
+                "name": "in2",
+                "port_type": "GENERIC",
+                "direction": "INPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              },
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "492a4fb7-b59e-4905-a9a0-904fb8fcd437",
+                  "source_id": "ec9e8112-66e3-48aa-9205-baffed517135",
+                  "semantic_hash": ""
+                },
+                "name": "out",
+                "port_type": "GENERIC",
+                "direction": "OUTPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              }
+            ]
+          },
+          {
+            "type": "Node",
+            "identity": {
+              "instance_id": "4af98b95-9122-4a3b-8a28-dea0eb8577ae",
+              "source_id": "4fc5f39c-69bc-4df9-8f41-a74cb9188ef3",
+              "semantic_hash": ""
+            },
+            "name": "Group_12",
+            "role": "COMPOSITE",
+            "position": {
+              "x": -32.81485113769776,
+              "y": 56.22578208168267
+            },
+            "size": {
+              "width": 401.65911325235965,
+              "height": 245.8157939879225
+            },
+            "metadata": {},
+            "ports": [
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "2b2d869d-deee-442b-a707-c4f0fc363f83",
+                  "source_id": "7e33aa18-708c-46a1-a1d7-6b9b0173ce6a",
+                  "semantic_hash": ""
+                },
+                "name": "in1",
+                "port_type": "GENERIC",
+                "direction": "INPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              },
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "51a8d220-39a7-4ecd-84cb-5a9f2cc86ac3",
+                  "source_id": "2756869a-d688-4dac-9626-611c9186ec83",
+                  "semantic_hash": ""
+                },
+                "name": "in2",
+                "port_type": "GENERIC",
+                "direction": "INPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              },
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "e5c59d74-900f-47d6-a595-8700e3da6b60",
+                  "source_id": "e8b83eb6-eb60-49de-b44f-c7318f985ceb",
+                  "semantic_hash": ""
+                },
+                "name": "out1",
+                "port_type": "GENERIC",
+                "direction": "OUTPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              },
+              {
+                "type": "Port",
+                "identity": {
+                  "instance_id": "fafe6a36-afbb-4f3d-8170-cd7c9da90c69",
+                  "source_id": "19ad908f-2267-4ef1-81ff-4865f0d84db0",
+                  "semantic_hash": ""
+                },
+                "name": "out",
+                "port_type": "GENERIC",
+                "direction": "OUTPUT",
+                "multiplicity": 1,
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "metadata": {}
+              }
+            ],
+            "inner_graph": {
+              "type": "Graph",
+              "identity": {
+                "instance_id": "0cdbc0ae-f1e2-416c-9880-93cf379accf5",
+                "source_id": "56200584-cf44-41fb-8b8d-b409754fd1c3",
+                "semantic_hash": ""
+              },
+              "name": "Group_12_inner",
+              "metadata": {},
+              "nodes": [
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "994643b9-4506-425c-92b4-ae38a1d43966",
+                    "source_id": "304d3ff4-6d0e-43d2-92bf-c097b87cff55",
+                    "semantic_hash": ""
+                  },
+                  "name": "分岐ノード",
+                  "role": "INSTANCE",
+                  "position": {
+                    "x": 173.37624292596962,
+                    "y": 18.65932659292946
+                  },
+                  "size": {
+                    "width": 100,
+                    "height": 60
+                  },
+                  "metadata": {},
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "40b4a08e-31dc-4246-9b83-3f895e2cda09",
+                        "source_id": "ca727ce8-b429-4480-ac0b-f4b1c183e6db",
+                        "semantic_hash": ""
+                      },
+                      "name": "in",
+                      "port_type": "GENERIC",
+                      "direction": "INPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    },
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "3077196f-dd8c-4cd6-a24f-c80a0924b182",
+                        "source_id": "18662772-d16b-47ff-9777-d05dd5340561",
+                        "semantic_hash": ""
+                      },
+                      "name": "out1",
+                      "port_type": "GENERIC",
+                      "direction": "OUTPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    },
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "b51d6155-73fe-4ec0-bb50-34b55dd15ed6",
+                        "source_id": "9fbb1e3a-41ad-4d51-bab7-efd7843fc31b",
+                        "semantic_hash": ""
+                      },
+                      "name": "out2",
+                      "port_type": "GENERIC",
+                      "direction": "OUTPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "3fc2e91a-a142-4d6c-bbdc-10f1fd044a65",
+                    "source_id": "8194f1bc-a5c9-452d-a0ef-42c108940192",
+                    "semantic_hash": ""
+                  },
+                  "name": "入力ノード",
+                  "role": "INSTANCE",
+                  "position": {
+                    "x": 2.3324158241161967,
+                    "y": 185.8157939879225
+                  },
+                  "size": {
+                    "width": 100,
+                    "height": 60
+                  },
+                  "metadata": {},
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "55900b8d-5b11-4ed2-81e0-86bf5d517410",
+                        "source_id": "00bdefc7-1101-4d08-af86-382a66936f13",
+                        "semantic_hash": ""
+                      },
+                      "name": "out",
+                      "port_type": "GENERIC",
+                      "direction": "OUTPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "0ba28d17-bd88-4933-9b67-11aac1630153",
+                    "source_id": "689ca548-0004-4db1-8177-f4acb4e4faba",
+                    "semantic_hash": ""
+                  },
+                  "name": "合流ノード",
+                  "role": "INSTANCE",
+                  "position": {
+                    "x": 301.65911325235965,
+                    "y": 130.61528615050622
+                  },
+                  "size": {
+                    "width": 100,
+                    "height": 60
+                  },
+                  "metadata": {},
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "1c5c6ac3-3aab-4f74-a790-80832164ba3b",
+                        "source_id": "7475a939-3b3f-45bd-ab86-a470ecaa565a",
+                        "semantic_hash": ""
+                      },
+                      "name": "in1",
+                      "port_type": "GENERIC",
+                      "direction": "INPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    },
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "6e0edbe6-ebcb-4047-b12b-b10cec65694a",
+                        "source_id": "37759ae7-005a-4c26-8c71-e31e7d21f974",
+                        "semantic_hash": ""
+                      },
+                      "name": "in2",
+                      "port_type": "GENERIC",
+                      "direction": "INPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    },
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "b9afcb94-5c4f-4f17-840a-5a191ec9dabf",
+                        "source_id": "f8a1e776-976a-4e0e-9248-c151d85f5e70",
+                        "semantic_hash": ""
+                      },
+                      "name": "out",
+                      "port_type": "GENERIC",
+                      "direction": "OUTPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "17b1fae5-09ed-4d3d-b779-1699166dbd51",
+                    "source_id": "689ca548-0004-4db1-8177-f4acb4e4faba",
+                    "semantic_hash": ""
+                  },
+                  "name": "合流ノード",
+                  "role": "INSTANCE",
+                  "position": {
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "size": {
+                    "width": 100,
+                    "height": 60
+                  },
+                  "metadata": {},
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "253e2244-675c-44ce-9ccb-6076bb71d8d7",
+                        "source_id": "7475a939-3b3f-45bd-ab86-a470ecaa565a",
+                        "semantic_hash": ""
+                      },
+                      "name": "in1",
+                      "port_type": "GENERIC",
+                      "direction": "INPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    },
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "3f291044-c8ea-4c3a-bd86-e1295406acc3",
+                        "source_id": "37759ae7-005a-4c26-8c71-e31e7d21f974",
+                        "semantic_hash": ""
+                      },
+                      "name": "in2",
+                      "port_type": "GENERIC",
+                      "direction": "INPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    },
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "6e0d4e7d-3680-46db-af57-e584f0a5ecf3",
+                        "source_id": "f8a1e776-976a-4e0e-9248-c151d85f5e70",
+                        "semantic_hash": ""
+                      },
+                      "name": "out",
+                      "port_type": "GENERIC",
+                      "direction": "OUTPUT",
+                      "multiplicity": 1,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "838b760a-f2fa-419c-b17b-326c7f6ca903",
+                    "source_id": "6e514c33-8940-4c7e-9492-57624ac1635a",
+                    "semantic_hash": ""
+                  },
+                  "name": "IF_in2",
+                  "role": "INTERFACE",
+                  "position": {
+                    "x": -460.7333315337164,
+                    "y": 73.77590731458025
+                  },
+                  "size": {
+                    "width": 40,
+                    "height": 40
+                  },
+                  "metadata": {
+                    "interface_direction": "input",
+                    "interface_port_name": "in2",
+                    "bound_port_id": "51a8d220-39a7-4ecd-84cb-5a9f2cc86ac3"
+                  },
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "17c81f63-5af8-47e9-8e8f-233986d0307f",
+                        "source_id": "d89cec87-0d3b-4eaa-94ab-e10417ac5a74",
+                        "semantic_hash": ""
+                      },
+                      "name": "in2",
+                      "port_type": "GENERIC",
+                      "direction": "OUTPUT",
+                      "multiplicity": 999,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "88b5b099-24e5-4808-8d76-171eaa8d1210",
+                    "source_id": "1d290ae6-6ea5-463e-91dc-5bfea7753f2b",
+                    "semantic_hash": ""
+                  },
+                  "name": "IF_in1",
+                  "role": "INTERFACE",
+                  "position": {
+                    "x": -436.9346517548196,
+                    "y": -2.3798679778896847
+                  },
+                  "size": {
+                    "width": 40,
+                    "height": 40
+                  },
+                  "metadata": {
+                    "interface_direction": "input",
+                    "interface_port_name": "in1",
+                    "bound_port_id": "2b2d869d-deee-442b-a707-c4f0fc363f83"
+                  },
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "386d3c2a-d634-4566-8307-6c42797c9502",
+                        "source_id": "5a302b2a-77d6-470c-83d9-ddd062c3743f",
+                        "semantic_hash": ""
+                      },
+                      "name": "in1",
+                      "port_type": "GENERIC",
+                      "direction": "OUTPUT",
+                      "multiplicity": 999,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "a412fe2e-bd02-4050-bf39-5ebd86b58f48",
+                    "source_id": "855c14ac-d7bb-4701-8f0e-eeef94c673d1",
+                    "semantic_hash": ""
+                  },
+                  "name": "IF_out1",
+                  "role": "INTERFACE",
+                  "position": {
+                    "x": 582.0257790192179,
+                    "y": -36.07763689853331
+                  },
+                  "size": {
+                    "width": 80.0,
+                    "height": 50.0
+                  },
+                  "metadata": {
+                    "interface_direction": "output",
+                    "interface_port_name": "out1",
+                    "bound_port_id": "e5c59d74-900f-47d6-a595-8700e3da6b60"
+                  },
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "b2497892-d1ac-4d55-8df4-b031405ecc4d",
+                        "source_id": "e2988488-4df7-47fb-89a3-a3f2df6a114e",
+                        "semantic_hash": ""
+                      },
+                      "name": "out1",
+                      "port_type": "GENERIC",
+                      "direction": "INPUT",
+                      "multiplicity": 999,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                },
+                {
+                  "type": "Node",
+                  "identity": {
+                    "instance_id": "92018479-d1c1-4c5b-8e9e-33b724263c50",
+                    "source_id": "25d89cff-1d60-462f-b84c-5b862be4acfd",
+                    "semantic_hash": ""
+                  },
+                  "name": "IF_out",
+                  "role": "INTERFACE",
+                  "position": {
+                    "x": 639.1426104885703,
+                    "y": 99.67700243794033
+                  },
+                  "size": {
+                    "width": 40,
+                    "height": 40
+                  },
+                  "metadata": {
+                    "interface_direction": "output",
+                    "interface_port_name": "out",
+                    "bound_port_id": "fafe6a36-afbb-4f3d-8170-cd7c9da90c69"
+                  },
+                  "ports": [
+                    {
+                      "type": "Port",
+                      "identity": {
+                        "instance_id": "cefeee3a-6894-4df2-9f6f-42630493e2ff",
+                        "source_id": "10c0fab5-1c73-4601-ae72-c2133038ab4b",
+                        "semantic_hash": ""
+                      },
+                      "name": "out",
+                      "port_type": "GENERIC",
+                      "direction": "INPUT",
+                      "multiplicity": 999,
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      },
+                      "metadata": {}
+                    }
+                  ]
+                }
+              ],
+              "edges": [
+                {
+                  "type": "Edge",
+                  "identity": {
+                    "instance_id": "a98e5dc4-1a18-4ba4-acce-08d146b146c2",
+                    "source_id": "36a35170-b5fb-4eba-85dd-e49ab88949e5",
+                    "semantic_hash": ""
+                  },
+                  "source_port_id": "55900b8d-5b11-4ed2-81e0-86bf5d517410",
+                  "target_port_id": "6e0edbe6-ebcb-4047-b12b-b10cec65694a",
+                  "edge_type": "DATA",
+                  "weight": 1.0,
+                  "delay": 0.0,
+                  "phase": 0.0,
+                  "clock_domain": null,
+                  "metadata": {}
+                },
+                {
+                  "type": "Edge",
+                  "identity": {
+                    "instance_id": "b287f523-92a1-4961-acec-d447e9b1fb8f",
+                    "source_id": "6e4b6b0c-49a0-4610-8d04-4a9c0d94f471",
+                    "semantic_hash": ""
+                  },
+                  "source_port_id": "b51d6155-73fe-4ec0-bb50-34b55dd15ed6",
+                  "target_port_id": "1c5c6ac3-3aab-4f74-a790-80832164ba3b",
+                  "edge_type": "DATA",
+                  "weight": 1.0,
+                  "delay": 0.0,
+                  "phase": 0.0,
+                  "clock_domain": null,
+                  "metadata": {}
+                },
+                {
+                  "type": "Edge",
+                  "identity": {
+                    "instance_id": "591e4df2-68ea-4968-a78b-8d7e57f73942",
+                    "source_id": "51d7fb95-1e8c-4e58-b0f0-3e7d8ec35ce6",
+                    "semantic_hash": ""
+                  },
+                  "source_port_id": "6e0d4e7d-3680-46db-af57-e584f0a5ecf3",
+                  "target_port_id": "40b4a08e-31dc-4246-9b83-3f895e2cda09",
+                  "edge_type": "DATA",
+                  "weight": 1.0,
+                  "delay": 0.0,
+                  "phase": 0.0,
+                  "clock_domain": null,
+                  "metadata": {}
+                },
+                {
+                  "type": "Edge",
+                  "identity": {
+                    "instance_id": "a278858f-20ab-4ed7-93de-55ca4848711b",
+                    "source_id": "6b90a2ff-9f95-486e-80a0-09f6c9b14d11",
+                    "semantic_hash": ""
+                  },
+                  "source_port_id": "17c81f63-5af8-47e9-8e8f-233986d0307f",
+                  "target_port_id": "3f291044-c8ea-4c3a-bd86-e1295406acc3",
+                  "edge_type": "DATA",
+                  "weight": 1.0,
+                  "delay": 0.0,
+                  "phase": 0.0,
+                  "clock_domain": null,
+                  "metadata": {}
+                },
+                {
+                  "type": "Edge",
+                  "identity": {
+                    "instance_id": "0cff7c82-82ae-4461-9843-ea5ccadedf65",
+                    "source_id": "35269fb8-7740-4bd7-9338-6e5a36904d93",
+                    "semantic_hash": ""
+                  },
+                  "source_port_id": "386d3c2a-d634-4566-8307-6c42797c9502",
+                  "target_port_id": "253e2244-675c-44ce-9ccb-6076bb71d8d7",
+                  "edge_type": "DATA",
+                  "weight": 1.0,
+                  "delay": 0.0,
+                  "phase": 0.0,
+                  "clock_domain": null,
+                  "metadata": {}
+                },
+                {
+                  "type": "Edge",
+                  "identity": {
+                    "instance_id": "aab27a2c-859d-46d0-9a73-9cee5525f5c3",
+                    "source_id": "affb3a7b-1094-4e0d-bdeb-c226abccdcce",
+                    "semantic_hash": ""
+                  },
+                  "source_port_id": "3077196f-dd8c-4cd6-a24f-c80a0924b182",
+                  "target_port_id": "b2497892-d1ac-4d55-8df4-b031405ecc4d",
+                  "edge_type": "DATA",
+                  "weight": 1.0,
+                  "delay": 0.0,
+                  "phase": 0.0,
+                  "clock_domain": null,
+                  "metadata": {}
+                },
+                {
+                  "type": "Edge",
+                  "identity": {
+                    "instance_id": "cc732fa9-df88-4730-81c0-2d8a8f2d6d24",
+                    "source_id": "ffdc25ae-49c5-4b15-ad2e-151f59e99b68",
+                    "semantic_hash": ""
+                  },
+                  "source_port_id": "b9afcb94-5c4f-4f17-840a-5a191ec9dabf",
+                  "target_port_id": "cefeee3a-6894-4df2-9f6f-42630493e2ff",
+                  "edge_type": "DATA",
+                  "weight": 1.0,
+                  "delay": 0.0,
+                  "phase": 0.0,
+                  "clock_domain": null,
+                  "metadata": {}
+                }
+              ]
+            }
           }
         ],
         "edges": [
           {
             "type": "Edge",
             "identity": {
-              "instance_id": "591e4df2-68ea-4968-a78b-8d7e57f73942",
-              "source_id": "51d7fb95-1e8c-4e58-b0f0-3e7d8ec35ce6",
+              "instance_id": "e5609d82-4da3-4c6c-b017-99da2da79c62",
+              "source_id": "d0060884-3cd5-47ea-bf5e-1d17aa91d2fb",
               "semantic_hash": ""
             },
-            "source_port_id": "6e0d4e7d-3680-46db-af57-e584f0a5ecf3",
-            "target_port_id": "40b4a08e-31dc-4246-9b83-3f895e2cda09",
+            "source_port_id": "492a4fb7-b59e-4905-a9a0-904fb8fcd437",
+            "target_port_id": "d94da1b3-8be4-4fa4-b910-10836825e9ed",
             "edge_type": "DATA",
             "weight": 1.0,
             "delay": 0.0,
@@ -642,12 +1224,12 @@
           {
             "type": "Edge",
             "identity": {
-              "instance_id": "a98e5dc4-1a18-4ba4-acce-08d146b146c2",
-              "source_id": "36a35170-b5fb-4eba-85dd-e49ab88949e5",
+              "instance_id": "a057b109-dd68-46bb-9a73-039b100129fd",
+              "source_id": "870064e4-d62e-4213-b0cb-014f2698db39",
               "semantic_hash": ""
             },
-            "source_port_id": "55900b8d-5b11-4ed2-81e0-86bf5d517410",
-            "target_port_id": "6e0edbe6-ebcb-4047-b12b-b10cec65694a",
+            "source_port_id": "c0d26ae4-6541-4a6e-8fd0-4f5e6acccd27",
+            "target_port_id": "f166bb8c-495d-4024-b815-91cf244ed3b8",
             "edge_type": "DATA",
             "weight": 1.0,
             "delay": 0.0,
@@ -658,12 +1240,12 @@
           {
             "type": "Edge",
             "identity": {
-              "instance_id": "b287f523-92a1-4961-acec-d447e9b1fb8f",
-              "source_id": "6e4b6b0c-49a0-4610-8d04-4a9c0d94f471",
+              "instance_id": "1c9b41ed-f78b-4f18-a5a4-7bba932e1c47",
+              "source_id": "e9bab3e1-c1a8-4fd2-9176-6141df56d81c",
               "semantic_hash": ""
             },
-            "source_port_id": "b51d6155-73fe-4ec0-bb50-34b55dd15ed6",
-            "target_port_id": "1c5c6ac3-3aab-4f74-a790-80832164ba3b",
+            "source_port_id": "592d86c7-26e1-45f7-b451-6e7146109d21",
+            "target_port_id": "b033b221-94d9-4e47-b320-0e23ac80a660",
             "edge_type": "DATA",
             "weight": 1.0,
             "delay": 0.0,
@@ -674,11 +1256,59 @@
           {
             "type": "Edge",
             "identity": {
-              "instance_id": "aab27a2c-859d-46d0-9a73-9cee5525f5c3",
-              "source_id": "affb3a7b-1094-4e0d-bdeb-c226abccdcce",
+              "instance_id": "306065c8-1a33-49fb-9ae0-299bc91708dd",
+              "source_id": "fbd46662-adcc-4280-ac23-6299682cda5f",
               "semantic_hash": ""
             },
-            "source_port_id": "3077196f-dd8c-4cd6-a24f-c80a0924b182",
+            "source_port_id": "ccd9ab6a-e882-4c6f-b1e6-564a2736fb01",
+            "target_port_id": "b3259e9d-b924-4979-ae91-7b2063aa03ee",
+            "edge_type": "DATA",
+            "weight": 1.0,
+            "delay": 0.0,
+            "phase": 0.0,
+            "clock_domain": null,
+            "metadata": {}
+          },
+          {
+            "type": "Edge",
+            "identity": {
+              "instance_id": "8e2c02d6-9a13-4a88-9ef9-744868a8d7f4",
+              "source_id": "4362f59f-c92c-467f-9ada-2767247ca7a7",
+              "semantic_hash": ""
+            },
+            "source_port_id": "4258d754-3a34-40c6-934e-52bdb2e8f23d",
+            "target_port_id": "51a8d220-39a7-4ecd-84cb-5a9f2cc86ac3",
+            "edge_type": "DATA",
+            "weight": 1.0,
+            "delay": 0.0,
+            "phase": 0.0,
+            "clock_domain": null,
+            "metadata": {}
+          },
+          {
+            "type": "Edge",
+            "identity": {
+              "instance_id": "ad892f31-72fb-4d58-94e0-cf27dfa4e2b5",
+              "source_id": "e9be7469-2b19-41f4-8455-d85aa1cd48bf",
+              "semantic_hash": ""
+            },
+            "source_port_id": "8b40d9d2-8c1f-4702-8f1d-c1082f7d8e26",
+            "target_port_id": "2b2d869d-deee-442b-a707-c4f0fc363f83",
+            "edge_type": "DATA",
+            "weight": 1.0,
+            "delay": 0.0,
+            "phase": 0.0,
+            "clock_domain": null,
+            "metadata": {}
+          },
+          {
+            "type": "Edge",
+            "identity": {
+              "instance_id": "8483253b-5100-4088-b7a0-2c51f827e566",
+              "source_id": "7c4b1bcf-ef9c-4eba-a9b4-f817df0e9133",
+              "semantic_hash": ""
+            },
+            "source_port_id": "e5c59d74-900f-47d6-a595-8700e3da6b60",
             "target_port_id": "a46c29a3-8891-44dc-b258-99abfdc2fef0",
             "edge_type": "DATA",
             "weight": 1.0,
@@ -690,43 +1320,11 @@
           {
             "type": "Edge",
             "identity": {
-              "instance_id": "0cff7c82-82ae-4461-9843-ea5ccadedf65",
-              "source_id": "35269fb8-7740-4bd7-9338-6e5a36904d93",
+              "instance_id": "4a5f33b7-3b0b-477d-a8b1-6a2224237a4d",
+              "source_id": "18460fa2-d956-43cd-8924-e6ea15d3fdc9",
               "semantic_hash": ""
             },
-            "source_port_id": "8b40d9d2-8c1f-4702-8f1d-c1082f7d8e26",
-            "target_port_id": "253e2244-675c-44ce-9ccb-6076bb71d8d7",
-            "edge_type": "DATA",
-            "weight": 1.0,
-            "delay": 0.0,
-            "phase": 0.0,
-            "clock_domain": null,
-            "metadata": {}
-          },
-          {
-            "type": "Edge",
-            "identity": {
-              "instance_id": "a278858f-20ab-4ed7-93de-55ca4848711b",
-              "source_id": "6b90a2ff-9f95-486e-80a0-09f6c9b14d11",
-              "semantic_hash": ""
-            },
-            "source_port_id": "4258d754-3a34-40c6-934e-52bdb2e8f23d",
-            "target_port_id": "3f291044-c8ea-4c3a-bd86-e1295406acc3",
-            "edge_type": "DATA",
-            "weight": 1.0,
-            "delay": 0.0,
-            "phase": 0.0,
-            "clock_domain": null,
-            "metadata": {}
-          },
-          {
-            "type": "Edge",
-            "identity": {
-              "instance_id": "cc732fa9-df88-4730-81c0-2d8a8f2d6d24",
-              "source_id": "ffdc25ae-49c5-4b15-ad2e-151f59e99b68",
-              "semantic_hash": ""
-            },
-            "source_port_id": "b9afcb94-5c4f-4f17-840a-5a191ec9dabf",
+            "source_port_id": "fafe6a36-afbb-4f3d-8170-cd7c9da90c69",
             "target_port_id": "68d34730-3a82-45d0-adec-e92a5b7d58cd",
             "edge_type": "DATA",
             "weight": 1.0,

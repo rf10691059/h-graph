@@ -148,6 +148,40 @@ class TemplateRegistry:
         
         return True
     
+    def rename(self, source_id: str, new_name: str) -> bool:
+        """
+        テンプレートの名前を変更
+        
+        Args:
+            source_id: テンプレートのSource ID
+            new_name: 新しい名前
+        
+        Returns:
+            変更に成功したかどうか
+        """
+        if source_id not in self._templates:
+            return False
+        
+        # 同名のテンプレートが既に存在する場合は失敗
+        if new_name in self._by_name and self._by_name[new_name] != source_id:
+            return False
+        
+        entry = self._templates[source_id]
+        old_name = entry.name
+        
+        # 名前インデックスを更新
+        if old_name in self._by_name:
+            del self._by_name[old_name]
+        self._by_name[new_name] = source_id
+        
+        # エントリの名前を更新
+        entry.name = new_name
+        entry.updated_at = datetime.now()
+        
+        self._notify_change("rename", source_id)
+        
+        return True
+
     def get(self, source_id: str) -> Optional[TemplateEntry]:
         """
         Source IDでテンプレートを取得

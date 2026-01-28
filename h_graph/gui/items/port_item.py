@@ -34,6 +34,8 @@ class PortItem(QGraphicsEllipseItem):
         self.edges: List[EdgeItem] = []
         self._is_valid_target = False
         self._dragging = False
+        self._position_dragging = False  # ポート位置ドラッグ用
+        self._drag_start_pos = None
         
         self._setup_style()
         self._setup_interaction()
@@ -154,7 +156,7 @@ class PortItem(QGraphicsEllipseItem):
     def hoverEnterEvent(self, event):
         if not self._is_valid_target:
             self._apply_hover_style()
-        self.setToolTip(f"{self.port.name} ({self.port.direction.name})\nクリックして接続")
+        self.setToolTip(f"{self.port.name} ({self.port.direction.name})\n左クリック: 接続開始\n右ドラッグ: 位置変更")
         super().hoverEnterEvent(event)
     
     def hoverLeaveEvent(self, event):
@@ -163,12 +165,18 @@ class PortItem(QGraphicsEllipseItem):
         super().hoverLeaveEvent(event)
     
     def mousePressEvent(self, event: QGraphicsSceneMouseEvent):
-        """クリックで接続開始"""
+        """クリックで接続開始、右クリックドラッグで位置変更"""
         if event.button() == Qt.MouseButton.LeftButton:
             self._dragging = True
             scene = self.scene()
             if scene and hasattr(scene, 'start_connection'):
                 scene.start_connection(self)
+            event.accept()
+        elif event.button() == Qt.MouseButton.RightButton:
+            # 右クリックドラッグでポート位置変更開始
+            self._position_dragging = True
+            self._drag_start_pos = self.pos()
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
         else:
             super().mousePressEvent(event)
@@ -179,6 +187,10 @@ class PortItem(QGraphicsEllipseItem):
             scene = self.scene()
             if scene and hasattr(scene, 'update_connection'):
                 scene.update_connection(event.scenePos())
+            event.accept()
+        elif self._position_dragging:
+            # ノードの輪郭に沿ってポートを移動
+            self._update_port_position_during_drag(event)
             event.accept()
         else:
             super().mouseMoveEvent(event)
@@ -191,5 +203,78 @@ class PortItem(QGraphicsEllipseItem):
             if scene and hasattr(scene, 'finish_connection'):
                 scene.finish_connection(event.scenePos())
             event.accept()
+        elif self._position_dragging and event.button() == Qt.MouseButton.RightButton:
+            self._position_dragging = False
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self._finalize_port_position()
+            event.accept()
         else:
             super().mouseReleaseEvent(event)
+    
+    def _update_port_position_during_drag(self, event: QGraphicsSceneMouseEvent):
+        """ドラッグ中のポート位置を更新（ノード輪郭に沿って）"""
+        if not self.node_item:
+            return
+        
+        # ノードのローカル座標に変換
+        node_rect = self.node_item.rect()
+        local_pos = self.node_item.mapFromScene(event.scenePos())
+        
+        # ポートの方向に応じて位置を制限
+        if self.port.direction == PortDirection.INPUT:
+            # 左側のみ（X=0固定、Yは範囲内）
+            new_y = max(self.RADIUS, min(node_rect.height() - self.RADIUS, local_pos.y()))
+            self.setPos(0, new_y)
+        elif self.port.direction == PortDirection.OUTPUT:
+            # 右側のみ（X=幅固定、Yは範囲内）
+            new_y = max(self.RADIUS, min(node_rect.height() - self.RADIUS, local_pos.y()))
+            self.setPos(node_rect.width(), new_y)
+        else:
+            # DUPLEX: 下側
+            new_x = max(self.RADIUS, min(node_rect.width() - self.RADIUS, local_pos.x()))
+            self.setPos(new_x, node_rect.height())
+        
+        # エッジも更新
+        self.update_edges()
+    
+    def _finalize_port_position(self):
+        """ドラッグ終了後、ポートの順序を確定"""
+        if not self.node_item:
+            return
+        
+        node = self.node_item.node
+        current_y = self.pos().y()
+        
+        # 同じ方向のポートを取得
+        same_dir_ports = [p for p in node.ports if p.direction == self.port.direction]
+        
+        if len(same_dir_ports) <= 1:
+            return
+        
+        # 現在の位置に基づいて新しい順序を計算
+        # 他のポートのY位置を取得
+        port_positions = []
+        for port in same_dir_ports:
+            if port.instance_id == self.port.instance_id:
+                port_positions.append((current_y, port))
+            else:
+                port_item = self.node_item.port_items.get(port.instance_id)
+                if port_item:
+                    port_positions.append((port_item.pos().y(), port))
+        
+        # Y位置でソート
+        port_positions.sort(key=lambda x: x[0])
+        
+        # 新しい順序でポートを並べ替え
+        new_order = [p for _, p in port_positions]
+        
+        # ポートリストを更新
+        other_ports = [p for p in node.ports if p.direction != self.port.direction]
+        node._ports = new_order + other_ports
+        
+        # シーンにグラフ変更を通知
+        scene = self.scene()
+        if scene and hasattr(scene, '_rebuild_node_item'):
+            scene._rebuild_node_item(self.node_item)
+        if scene and hasattr(scene, 'graph_modified'):
+            scene.graph_modified.emit(f"ポート位置変更: {self.port.name}")

@@ -49,19 +49,19 @@ class UIBuilder:
     
     def build_main_splitter(self) -> QSplitter:
         splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.setHandleWidth(4)
+        splitter.setHandleWidth(10)
         return splitter
     
     def build_center_splitter(self) -> QSplitter:
         splitter = QSplitter(Qt.Orientation.Vertical)
-        splitter.setHandleWidth(4)
+        splitter.setHandleWidth(10)
         splitter.setMinimumWidth(0)
         return splitter
     
     def build_left_panel(self) -> QSplitter:  # 戻り値を変更
         # 垂直分割のスプリッターを作成
         splitter = QSplitter(Qt.Orientation.Vertical)
-        splitter.setHandleWidth(4)
+        splitter.setHandleWidth(10)
         splitter.setMinimumWidth(0)
         return splitter
     
@@ -176,7 +176,6 @@ class MenuBuilder:
         menu = menubar.addMenu("表示(&W)")
         actions = [
             ("全体を表示(&F)", Qt.Key.Key_F, self._window._canvas.fit_in_view),
-            ("ズームをリセット(&R)", None, self._window._canvas._reset_zoom),
             None,
         ]
         self._add_menu_actions(menu, actions)
@@ -231,21 +230,11 @@ class ToolbarBuilder:
         forward_action.triggered.connect(self._window._go_forward)
         toolbar.addAction(forward_action)
         
-        # [cite_start]「親へ」ボタンを削除しました [cite: 122]
+        # [「親へ」ボタンを削除しました]
         
         toolbar.addSeparator()
         
         toolbar.addAction("新規プロジェクト", self._window._create_new_project)
-        toolbar.addAction("開く", self._window._open_graph)
         toolbar.addAction("保存", self._window._save_graph)
-        toolbar.addSeparator()
-        
-        toolbar.addAction("ノード追加", self._window._add_node_dialog)
-        toolbar.addAction("内部化", self._window._group_selected)
-        toolbar.addAction("展開", self._window._ungroup_selected)
-        toolbar.addSeparator()
-        
-        toolbar.addAction("検証", self._window._run_validation)
-        toolbar.addAction("全体表示", self._window._canvas.fit_in_view)
         
         return toolbar, back_action, forward_action

@@ -348,15 +348,31 @@ class FileOperationsMixin:
         未保存の変更があるか確認する
         Returns: True=続行OK, False=キャンセル
         """
+        # ウィンドウの変更フラグをチェック
+        has_changes = self.isWindowModified()
+        
+        # 未保存の新規プロジェクトでノードがある場合も確認対象
+        if not has_changes and self._current_file is None:
+            if len(self._graph.nodes) > 0 or len(self._graph.edges) > 0:
+                has_changes = True
+        
         # 変更がない場合はそのまま続行
-        if not self.isWindowModified():
+        if not has_changes:
             return True
-            
-        ret = QMessageBox.question(
-            self, "未保存の変更",
-            f"現在のプロジェクト '{self._graph.name}' には未保存の変更があります。\n保存しますか？",
-            QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel
-        )
+        
+        # 新規プロジェクト（未保存）の場合は特別なメッセージ
+        if self._current_file is None:
+            ret = QMessageBox.question(
+                self, "未保存のプロジェクト",
+                f"現在のプロジェクト '{self._graph.name}' はまだ保存されていません。\n新規プロジェクトとして保存しますか？",
+                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel
+            )
+        else:
+            ret = QMessageBox.question(
+                self, "未保存の変更",
+                f"現在のプロジェクト '{self._graph.name}' には未保存の変更があります。\n保存しますか？",
+                QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel
+            )
         
         if ret == QMessageBox.StandardButton.Save:
             self._save_graph()

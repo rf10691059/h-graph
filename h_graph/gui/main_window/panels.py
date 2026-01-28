@@ -11,10 +11,10 @@ from PySide6.QtWidgets import (
     QTreeWidget, QTreeWidgetItem, QGroupBox, QFormLayout, QLineEdit,
     QPushButton, QScrollArea, QTabWidget,
     QTreeView, QFileSystemModel,
-    # ↓↓↓ 【ここを追加】 ↓↓↓
-    QToolButton, QStyle
+    QToolButton, QStyle, QMenu
 )
 from PySide6.QtCore import Qt, Signal, QDir
+from PySide6.QtGui import QAction
 from PySide6.QtGui import QColor, QFont
 
 if TYPE_CHECKING:
@@ -58,7 +58,7 @@ class PropertyPanel(QScrollArea):
         layout.addWidget(basic_group)
         
         # 3層ID体系
-        id_group = QGroupBox("🔑 3層ID体系 (Section 3.1)")
+        id_group = QGroupBox("3層ID体系 (Section 3.1)")
         id_group.setStyleSheet("QGroupBox { font-weight: bold; }")
         id_layout = QFormLayout(id_group)
         
@@ -180,7 +180,7 @@ class PropertyPanel(QScrollArea):
         
         self.lineage_list.clear()
         if node.source_id:
-            self.lineage_list.addItem(f"📋 テンプレート: {node.source_id[:24]}...")
+            self.lineage_list.addItem(f"テンプレート: {node.source_id[:24]}...")
     
     def _on_port_move_up(self):
         """選択ポートを上へ移動"""
@@ -311,7 +311,9 @@ class TemplatePanel(QWidget):
     
     template_double_clicked = Signal(str)  # source_id
     register_clicked = Signal()
-    remove_clicked = Signal()
+    remove_clicked = Signal(str)  # source_id
+    rename_clicked = Signal(str, str)  # source_id, new_name
+    preview_clicked = Signal(str)  # source_id
     
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -320,26 +322,18 @@ class TemplatePanel(QWidget):
     def _setup_ui(self):
         layout = QVBoxLayout(self)
         
-        desc = QLabel("ダブルクリックでインスタンス化")
+        desc = QLabel("ダブルクリックでインスタンス化 / 右クリックでメニュー")
         desc.setStyleSheet("color: #888; font-size: 10px;")
         layout.addWidget(desc)
         
         self.template_list = QListWidget()
         self.template_list.itemDoubleClicked.connect(self._on_double_clicked)
+        
+        # 右クリックメニューを有効化
+        self.template_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.template_list.customContextMenuRequested.connect(self._show_context_menu)
+        
         layout.addWidget(self.template_list)
-        
-        btn_layout = QHBoxLayout()
-        
-        add_btn = QPushButton("登録")
-        add_btn.setToolTip("選択ノードをテンプレートとして登録")
-        add_btn.clicked.connect(self.register_clicked.emit)
-        btn_layout.addWidget(add_btn)
-        
-        remove_btn = QPushButton("削除")
-        remove_btn.clicked.connect(self.remove_clicked.emit)
-        btn_layout.addWidget(remove_btn)
-        
-        layout.addLayout(btn_layout)
     
     def _on_double_clicked(self, item: QListWidgetItem):
         source_id = item.data(Qt.ItemDataRole.UserRole)
@@ -349,7 +343,7 @@ class TemplatePanel(QWidget):
         """テンプレートリストを更新"""
         self.template_list.clear()
         for entry in entries:
-            item = QListWidgetItem(f"📋 {entry.name} [{entry.category}]")
+            item = QListWidgetItem(f"{entry.name} [{entry.category}]")
             item.setData(Qt.ItemDataRole.UserRole, entry.source_id)
             item.setToolTip(
                 f"{entry.description}\n"
@@ -364,6 +358,54 @@ class TemplatePanel(QWidget):
         if item:
             return item.data(Qt.ItemDataRole.UserRole)
         return None
+    
+    def _show_context_menu(self, position):
+        """右クリックメニューを表示"""
+        from PySide6.QtWidgets import QInputDialog
+        
+        menu = QMenu(self)
+        
+        # アイテムがある位置をクリックした場合
+        item = self.template_list.itemAt(position)
+        if item:
+            source_id = item.data(Qt.ItemDataRole.UserRole)
+            
+            # プレビュー
+            preview_action = QAction("プレビュー", self)
+            preview_action.triggered.connect(lambda: self.preview_clicked.emit(source_id))
+            menu.addAction(preview_action)
+            
+            menu.addSeparator()
+            
+            # 名前変更
+            rename_action = QAction("名前を変更", self)
+            rename_action.triggered.connect(lambda: self._on_rename_clicked(item, source_id))
+            menu.addAction(rename_action)
+            
+            # 削除
+            delete_action = QAction("削除", self)
+            delete_action.triggered.connect(lambda: self.remove_clicked.emit(source_id))
+            menu.addAction(delete_action)
+        
+        # メニューを表示（アイテムがある場合のみ）
+        if item:
+            menu.exec(self.template_list.mapToGlobal(position))
+    
+    def _on_rename_clicked(self, item, source_id: str):
+        """名前変更ダイアログを表示"""
+        from PySide6.QtWidgets import QInputDialog
+        
+        # 現在の名前を取得（[カテゴリ] を除去）
+        current_text = item.text()
+        # "名前 [カテゴリ]" 形式から名前を抽出
+        if "[" in current_text:
+            current_text = current_text[:current_text.rfind("[")].strip()
+        
+        new_name, ok = QInputDialog.getText(
+            self, "テンプレート名の変更", "新しい名前:", text=current_text
+        )
+        if ok and new_name.strip():
+            self.rename_clicked.emit(source_id, new_name.strip())
 
 class ProjectPanel(QWidget):
     """プロジェクトパネル - プロジェクト管理機能付き"""
@@ -392,7 +434,7 @@ class ProjectPanel(QWidget):
         toolbar_layout = QHBoxLayout()
         toolbar_layout.setContentsMargins(4, 4, 4, 0)
         
-        header = QLabel("📂 プロジェクト")
+        header = QLabel("プロジェクト")
         header.setStyleSheet("font-weight: bold; color: #BBB;")
         toolbar_layout.addWidget(header)
         
@@ -443,6 +485,11 @@ class ProjectPanel(QWidget):
             self.tree.hideColumn(i)
             
         self.tree.doubleClicked.connect(self._on_double_clicked)
+        
+        # 右クリックメニューを有効化
+        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tree.customContextMenuRequested.connect(self._show_context_menu)
+        
         layout.addWidget(self.tree)
     
     def get_selected_path(self) -> Optional[Path]:
@@ -491,5 +538,45 @@ class ProjectPanel(QWidget):
         if self.model.isDir(index):
             return
 
+        file_path = Path(self.model.filePath(index))
+        self.delete_project_clicked.emit(file_path)
+    
+    def _show_context_menu(self, position):
+        """右クリックメニューを表示"""
+        menu = QMenu(self)
+        
+        # 新規作成アクション（常に表示）
+        new_action = QAction("新規プロジェクト作成", self)
+        new_action.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
+        new_action.triggered.connect(self.new_project_clicked.emit)
+        menu.addAction(new_action)
+        
+        # ファイルが選択されている場合のみ名前変更・削除を表示
+        index = self.tree.indexAt(position)
+        if index.isValid() and not self.model.isDir(index):
+            menu.addSeparator()
+            
+            # 名前変更アクション
+            rename_action = QAction("名前を変更", self)
+            rename_action.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
+            rename_action.triggered.connect(lambda: self._context_rename(index))
+            menu.addAction(rename_action)
+            
+            # 削除アクション
+            delete_action = QAction("削除", self)
+            delete_action.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TrashIcon))
+            delete_action.triggered.connect(lambda: self._context_delete(index))
+            menu.addAction(delete_action)
+        
+        # メニューを表示
+        menu.exec(self.tree.viewport().mapToGlobal(position))
+    
+    def _context_rename(self, index):
+        """コンテキストメニューから名前変更"""
+        file_path = Path(self.model.filePath(index))
+        self.rename_project_clicked.emit(file_path)
+    
+    def _context_delete(self, index):
+        """コンテキストメニューから削除"""
         file_path = Path(self.model.filePath(index))
         self.delete_project_clicked.emit(file_path)

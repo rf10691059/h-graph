@@ -47,7 +47,7 @@ class PortBindingDialog(QDialog):
                 combo.addItem("(未設定)", None)
                 if self.node.inner_graph:
                     for inner_node in self.node.inner_graph.nodes:
-                        combo.addItem(f"📥 {inner_node.name}", inner_node)
+                        combo.addItem(f"{inner_node.name}", inner_node)
                 row.addWidget(combo)
                 input_layout.addLayout(row)
                 self._input_combos[port.instance_id] = combo
@@ -67,7 +67,7 @@ class PortBindingDialog(QDialog):
                 combo.addItem("(未設定)", None)
                 if self.node.inner_graph:
                     for inner_node in self.node.inner_graph.nodes:
-                        combo.addItem(f"📤 {inner_node.name}", inner_node)
+                        combo.addItem(f"{inner_node.name}", inner_node)
                 row.addWidget(combo)
                 output_layout.addLayout(row)
                 self._output_combos[port.instance_id] = combo

@@ -94,14 +94,62 @@ class UndoRedoMixin:
     def _undo(self: "MainWindow") -> None:
         """元に戻す"""
         if self._undo_stack.can_undo:
+            # 変更前のノード状態を記録
+            old_node_states = self._get_current_node_states()
+            
             self._undo_stack.undo()
             self._update_all()
+            
+            # 変更されたノードにビューを中心移動
+            self._center_on_changed_nodes(old_node_states)
     
     def _redo(self: "MainWindow") -> None:
         """やり直す"""
         if self._undo_stack.can_redo:
+            # 変更前のノード状態を記録
+            old_node_states = self._get_current_node_states()
+            
             self._undo_stack.redo()
             self._update_all()
+            
+            # 変更されたノードにビューを中心移動
+            self._center_on_changed_nodes(old_node_states)
+    
+    def _get_current_node_states(self: "MainWindow") -> dict:
+        """現在のノード状態（ID、位置）を取得"""
+        states = {}
+        if hasattr(self, '_current_graph') and self._current_graph:
+            for node in self._current_graph.nodes:
+                states[node.instance_id] = (node.position.x, node.position.y)
+        return states
+    
+    def _center_on_changed_nodes(self: "MainWindow", old_states: dict) -> None:
+        """変更されたノードの中心にビューを移動"""
+        if not hasattr(self, '_current_graph') or not self._current_graph:
+            return
+        
+        new_states = {}
+        for node in self._current_graph.nodes:
+            new_states[node.instance_id] = (node.position.x, node.position.y)
+        
+        # 追加されたノード
+        added_ids = set(new_states.keys()) - set(old_states.keys())
+        # 削除されたノード（ビューでは対応不可なので無視）
+        # 位置が変更されたノード
+        modified_ids = set()
+        for node_id in set(new_states.keys()) & set(old_states.keys()):
+            if new_states[node_id] != old_states[node_id]:
+                modified_ids.add(node_id)
+        
+        # 変更されたノードのIDを優先順位付きで選択
+        changed_ids = list(added_ids) + list(modified_ids)
+        
+        if changed_ids and hasattr(self, '_canvas') and self._canvas:
+            # 最初の変更されたノードに中心移動
+            first_id = changed_ids[0]
+            node_item = self._canvas.graph_scene.get_node_item(first_id)
+            if node_item:
+                self._canvas.centerOn(node_item)
 
     def _restore_graph_state(self: "MainWindow", restored_root: Graph, target_path_ids: List[str] = None) -> None:
         """
