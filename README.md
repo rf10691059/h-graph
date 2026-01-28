@@ -25,7 +25,7 @@ QSVTは量子コンピューティングにおける統一的なアルゴリズ�
 
 ```bash
 # リポジトリをクローン
-git clone https://github.com/your-username/h-graph.git
+git clone https://github.com/rf10691059/h-graph
 cd h-graph
 
 # 仮想環境を作成
