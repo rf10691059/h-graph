@@ -1,154 +1,133 @@
 # H-Graph: 階層型グラフ編集エンジン
 
-構成管理と数学的追跡可能性を両立したグラフ編集フレームワーク。
+量子アルゴリズムの視覚的設計と数学的追跡可能性を両立した階層型グラフ編集フレームワーク。
 
-## 概要
+## プロジェクトビジョン
 
-H-Graphは、階層的なグラフ構造を編集・管理するためのPythonライブラリです。以下の特徴を持ちます：
+H-Graphは、**量子アルゴリズム（特にQSVT: Quantum Singular Value Transformation）の設計・変形・最適化**をグラフィカルに行うためのエディタである。
 
-- **3層ID体系**: インスタンスID、ソースID、セマンティックハッシュによる完全な追跡可能性
-- **Merkleツリー**: 変更の効率的な検出と伝播
-- **Command Pattern**: 完全なUndo/Redoサポート
-- **階層構造**: ノードのグループ化/展開による複雑な構造の管理
-- **外部連携**: NetworkX、Qiskitへの変換アダプタ
+### 目標：QSVTの変形を自然に再現
 
-## インストール
+QSVTは量子コンピューティングにおける統一的なアルゴリズムフレームワークであり、提案初期の実装から現在の改良型まで、様々な変形が存在する。H-Graphでは：
+
+- **初期状態 → 処理 → 結果** の計算フローを階層グラフで表現
+- アルゴリズムの各変形ステップをグラフ操作として視覚化
+- 変形の正当性の検証
+
+## クイックスタート
+
+### 必要環境
+
+- Python 3.10以上
+- macOS / Linux / Windows
+
+### インストール
 
 ```bash
-# 基本インストール
-pip install h-graph
+# リポジトリをクローン
+git clone https://github.com/your-username/h-graph.git
+cd h-graph
 
-# NetworkXサポート付き
-pip install h-graph[networkx]
+# 仮想環境を作成
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 
-# Qiskitサポート付き
-pip install h-graph[qiskit]
-
-# GUIサポート付き（PySide6）
-pip install h-graph[gui]
-
-# 全機能
-pip install h-graph[all]
+# 依存関係をインストール
+pip install -e .
 ```
 
-## 基本的な使い方
+### GUIエディタを起動
 
-### グラフの作成
-
-```python
-from h_graph import Graph, Node, Port, Edge
-from h_graph import PortDirection, PortType, NodeRole
-
-# グラフを作成
-graph = Graph(name="MyGraph")
-
-# ノードを作成
-node1 = Node(name="Source", role=NodeRole.PRIMITIVE)
-node1.add_port(Port(name="out", direction=PortDirection.OUTPUT))
-
-node2 = Node(name="Target", role=NodeRole.PRIMITIVE)
-node2.add_port(Port(name="in", direction=PortDirection.INPUT))
-
-# グラフに追加
-graph.add_node(node1)
-graph.add_node(node2)
-
-# エッジで接続
-edge = Edge(
-    source_port=node1.get_port("out"),
-    target_port=node2.get_port("in")
-)
-graph.add_edge(edge)
+```bash
+python -m h_graph.gui
 ```
 
-### Undo/Redo
+### 基本操作
 
-```python
-from h_graph import UndoStack, AddNodeCommand
+| 操作             | 方法                                      |
+| ---------------- | ----------------------------------------- |
+| ノード追加       | キャンバス右クリック → 「ノードを追加」  |
+| 接続             | ポートを左クリック＆ドラッグ              |
+| 内部グラフに入る | ノードをダブルクリック                    |
+| 親に戻る         | 上部パンくずリストをクリック / Backボタン |
+| ポート順序変更   | ポートを右ドラッグ                        |
+| 保存             | Ctrl+S                                    |
 
-stack = UndoStack()
+## 設計コンセプト
 
-# コマンドを実行
-cmd = AddNodeCommand(graph, Node(name="NewNode"))
-stack.execute(cmd)
+### 計算モデルとしてのノード
 
-# 元に戻す
-stack.undo()
+H-Graphでは、グラフを**計算の流れ**として解釈します：
 
-# やり直す
-stack.redo()
-```
+| ノード種別           | 意味論               | 例                               |
+| -------------------- | -------------------- | -------------------------------- |
+| **入力ノード** | 初期状態・入力データ | 量子ビット初期化、古典データ入力 |
+| **処理ノード** | 関数・変換           | ゲート操作、算術演算、QSVT回路   |
+| **出力ノード** | 計算結果・測定値     | 測定結果、期待値                 |
 
-### JSON保存/読み込み
+### 3層ID体系
 
-```python
-from h_graph import JsonSerializer
+すべてのグラフ要素は3種類のIDで管理されます：
 
-serializer = JsonSerializer()
+| ID                      | 役割       | 用途                             |
+| ----------------------- | ---------- | -------------------------------- |
+| **Instance ID**   | 個体識別   | 各オブジェクトのユニークな識別子 |
+| **Source ID**     | 系譜追跡   | テンプレートからの派生関係       |
+| **Semantic Hash** | 構造同一性 | 変更検知、同型判定               |
 
-# 保存
-serializer.save(graph, "my_graph.json")
+## 将来のロードマップ
 
-# 読み込み
-loaded_graph = serializer.load("my_graph.json")
-```
+### Phase 1: 基盤機能（現在完了）
 
-### NetworkX連携
+- [X] 階層型グラフエディタ
+- [X] Undo/Redo履歴管理
+- [X] テンプレート登録・再利用
+- [X] JSON形式での保存/読み込み
+- [X] 構造ハッシュによる変更検知
 
-```python
-from h_graph import NetworkXAdapter
+### Phase 2: ユーザー定義ノード
 
-adapter = NetworkXAdapter()
+- [ ] **カスタムノード定義**: ユーザーが新しいノードタイプを定義
+- [ ] **結合・分割ルール**: ノードの結合/分割法則をユーザーが設定
+- [ ] **自動パターン検出**: 階層を跨いだグラフパターンの自動検出
 
-# DiGraphに変換
-nx_graph = adapter.to_digraph(graph)
+### Phase 3: 量子コンピュータ連携
 
-# 最短経路計算
-path = adapter.shortest_path(graph, node1, node2)
+- [ ] **Qiskitエクスポート**: グラフから量子回路コードを生成
+- [ ] **実機接続**: IBM Quantum等の量子コンピュータ実機と接続
+- [ ] **シミュレーション結果の可視化**: 計算結果をグラフ上に表示
 
-# 中心性計算
-centrality = adapter.degree_centrality(graph)
-```
+### Phase 4: QSVT最適化
 
-### 同型判定
+- [ ] **QSVT変形の視覚化**: アルゴリズム変形をグラフ操作で表現
+- [ ] **等価性検証**: 変形前後の数学的等価性を自動検証
+- [ ] **最適化エンジン**: グラフ書き換えによる自動最適化
 
-```python
-from h_graph import IsomorphismService
+## ドキュメント
 
-service = IsomorphismService()
-
-# 高速比較（ハッシュベース）
-if graph1.semantic_hash == graph2.semantic_hash:
-    print("構造的に同一")
-
-# 詳細比較
-result = service.compare(graph1, graph2)
-print(f"同型: {result.is_isomorphic}")
-```
+- [GUI設計書](h_graph_gui_design.md) - GUIアーキテクチャと操作仕様
+- [実装設計書](階層型グラフ編集エンジン%20(H-Graph)%20実装設計書%20(Python版).md) - 技術的な実装詳細
 
 ## アーキテクチャ
 
 ```
 h_graph/
 ├── core/               # コアドメイン層
-│   ├── domain/         # ドメインモデル
-│   │   ├── ids.py      # ID体系
-│   │   ├── models/     # エンティティ（Graph, Node, Edge, Port）
-│   │   └── values/     # 値オブジェクト（Point, Size, Rect, Enums）
-│   ├── services/       # ドメインサービス
-│   │   ├── merkle.py   # Merkleハッシュ計算
-│   │   ├── validation.py # 検証サービス
-│   │   └── isomorphism.py # 同型判定
-│   └── events/         # イベント・オブザーバ
-│       └── signals.py
+│   ├── domain/         # ドメインモデル（Graph, Node, Edge, Port）
+│   ├── services/       # ドメインサービス（Merkle, Validation）
+│   └── events/         # イベント通知
 ├── application/        # アプリケーション層
-│   ├── commands/       # コマンドパターン
-│   ├── history.py      # Undo/Redo履歴
+│   ├── commands/       # コマンドパターン（Undo/Redo）
+│   ├── history.py      # 履歴管理
 │   └── registry.py     # テンプレート管理
-└── infrastructure/     # インフラ層
-    ├── persistence/    # 永続化（JSON）
-    ├── adapters/       # 外部連携（NetworkX, Qiskit）
-    └── diffing/        # 構造差分検出
+├── infrastructure/     # インフラ層
+│   ├── persistence/    # JSON永続化
+│   ├── adapters/       # 外部連携（NetworkX, Qiskit）
+│   └── diffing/        # 構造差分検出
+└── gui/                # プレゼンテーション層（PySide6）
+    ├── canvas/         # グラフキャンバス
+    ├── items/          # 描画アイテム（NodeItem, EdgeItem）
+    └── main_window/    # メインウィンドウ
 ```
 
 ## ライセンス
